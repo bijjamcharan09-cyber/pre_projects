@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Create Account — CrickGear</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a href="index.html" class="brand"><span class="seam-dot"></span>CrickGear</a>
+    <nav class="main-nav" id="mainNav">
+      <a href="catalog.html" class="nav-link" data-page="catalog">Catalog</a>
+      <a href="cart.html" class="nav-link" data-page="cart">Cart</a>
+      <a href="login.html" class="nav-link" id="navAuthLink" data-page="register">Login</a>
+    </nav>
+    <div class="nav-right">
+      <span class="user-chip" id="userChip"></span>
+      <a class="cart-btn" href="cart.html">🛒 Cart<span class="cart-badge" id="cartBadge">0</span></a>
+      <button class="hamburger" id="hamburgerBtn" aria-label="Toggle menu">☰</button>
+    </div>
+  </div>
+  <div class="stitch light"></div>
+</header>
+
+<main>
+  <div class="auth-wrap">
+    <h1>Join CrickGear</h1>
+    <p class="auth-sub">Create an account to start shopping.</p>
+    <div class="form-msg" id="registerMsg" role="alert" aria-live="polite"></div>
+
+    <form id="registerForm" novalidate>
+      <div class="field">
+        <label for="regName">Full name</label>
+        <input type="text" id="regName" placeholder="Cherry Sharma" autocomplete="name">
+        <span class="field-error" id="err-regName"></span>
+      </div>
+
+      <div class="field">
+        <label for="regEmail">Email</label>
+        <input type="email" id="regEmail" placeholder="you@example.com" autocomplete="email">
+        <span class="field-error" id="err-regEmail"></span>
+      </div>
+
+      <div class="field">
+        <label for="regPassword">Password</label>
+        <input type="password" id="regPassword" placeholder="At least 8 characters" autocomplete="new-password">
+        <div class="pw-strength"><div class="pw-strength-bar" id="pwBar"></div></div>
+        <span class="field-hint">Use 8+ characters with at least one letter and one number.</span>
+        <span class="field-error" id="err-regPassword"></span>
+      </div>
+
+      <div class="field">
+        <label for="regConfirm">Confirm password</label>
+        <input type="password" id="regConfirm" placeholder="••••••••" autocomplete="new-password">
+        <span class="field-error" id="err-regConfirm"></span>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block">Create Account</button>
+    </form>
+
+    <p class="auth-switch">Already have an account? <a href="login.html">Log in</a></p>
+  </div>
+</main>
+
+<footer>
+  <div class="footer-inner">
+    <p>CrickGear — built for the love of the game.</p>
+    <nav class="footer-links">
+      <a href="index.html">Home</a>
+      <a href="catalog.html">Catalog</a>
+      <a href="cart.html">Cart</a>
+      <a href="login.html">Login</a>
+      <a href="register.html">Register</a>
+    </nav>
+  </div>
+</footer>
+
+<script src="products.js"></script>
+<script src="common.js"></script>
+<script>
+  // Guarded: in a standalone single-file preview, common.js/products.js
+  // (sibling files) may not be reachable, which would otherwise throw an
+  // uncaught ReferenceError here and stop the rest of the page's script.
+  try {
+    initHeader("register");
+  } catch (err) {
+    console.warn("Header script unavailable in this preview:", err);
+  }
+
+  const NAME_RE = /^[A-Za-z][A-Za-z .'-]{1,49}$/;
+  const PASSWORD_RE = /^(?=.*[A-Za-z])(?=.*\d).{8,}$/;
+
+  function passwordStrength(pw){
+    let score = 0;
+    if (pw.length >= 8) score++;
+    if (pw.length >= 12) score++;
+    if (/[A-Z]/.test(pw) && /[a-z]/.test(pw)) score++;
+    if (/\d/.test(pw)) score++;
+    if (/[^A-Za-z0-9]/.test(pw)) score++;
+    return Math.min(score, 4); // 0-4
+  }
+
+  document.getElementById("regPassword").addEventListener("input", (e) => {
+    const score = passwordStrength(e.target.value);
+    const bar = document.getElementById("pwBar");
+    const pct = [0, 25, 50, 75, 100][score];
+    const colors = ["#DDD6C4", "#A6291F", "#C8983F", "#5C8A6A", "#16382A"];
+    bar.style.width = pct + "%";
+    bar.style.background = colors[score];
+  });
+
+  function validateRegister(name, email, password, confirm){
+    let valid = true;
+
+    if (!name){
+      setFieldState("regName", "Full name is required.");
+      valid = false;
+    } else if (!NAME_RE.test(name)){
+      setFieldState("regName", "Use 2–50 letters (no numbers or symbols).");
+      valid = false;
+    } else {
+      setFieldState("regName", "");
+    }
+
+    if (!email){
+      setFieldState("regEmail", "Email is required.");
+      valid = false;
+    } else if (!EMAIL_RE.test(email)){
+      setFieldState("regEmail", "Enter a valid email address.");
+      valid = false;
+    } else if (getUsers().some(u => u.email.toLowerCase() === email.toLowerCase())){
+      setFieldState("regEmail", "An account with this email already exists.");
+      valid = false;
+    } else {
+      setFieldState("regEmail", "");
+    }
+
+    if (!password){
+      setFieldState("regPassword", "Password is required.");
+      valid = false;
+    } else if (!PASSWORD_RE.test(password)){
+      setFieldState("regPassword", "Needs 8+ characters, with a letter and a number.");
+      valid = false;
+    } else {
+      setFieldState("regPassword", "");
+    }
+
+    if (!confirm){
+      setFieldState("regConfirm", "Please confirm your password.");
+      valid = false;
+    } else if (confirm !== password){
+      setFieldState("regConfirm", "Passwords do not match.");
+      valid = false;
+    } else {
+      setFieldState("regConfirm", "");
+    }
+
+    return valid;
+  }
+
+  document.getElementById("registerForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    setFormMsg("registerMsg", "", "");
+
+    const name = document.getElementById("regName").value.trim();
+    const email = document.getElementById("regEmail").value.trim();
+    const password = document.getElementById("regPassword").value;
+    const confirm = document.getElementById("regConfirm").value;
+
+    if (!validateRegister(name, email, password, confirm)){
+      setFormMsg("registerMsg", "error", "Please fix the highlighted fields.");
+      return;
+    }
+
+    const users = getUsers();
+    const newUser = { name, email, password };
+    users.push(newUser);
+    saveUsers(users);
+    setCurrentUser(newUser);
+
+    setFormMsg("registerMsg", "success", "Account created! Redirecting…");
+    document.getElementById("registerForm").reset();
+    document.getElementById("pwBar").style.width = "0%";
+    setTimeout(() => { window.location.href = "index.html"; }, 700);
+  });
+
+  // Clear an individual field's error as the user retypes it
+  ["regName", "regEmail", "regPassword", "regConfirm"].forEach(id => {
+    document.getElementById(id).addEventListener("input", () => setFieldState(id, ""));
+  });
+</script>
+</body>
+</html>

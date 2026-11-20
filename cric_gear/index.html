@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CrickGear — Cricket Equipment Store</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a href="index.html" class="brand"><span class="seam-dot"></span>CrickGear</a>
+    <nav class="main-nav" id="mainNav">
+      <a href="catalog.html" class="nav-link" data-page="catalog">Catalog</a>
+      <a href="cart.html" class="nav-link" data-page="cart">Cart</a>
+      <a href="login.html" class="nav-link" id="navAuthLink" data-page="login">Login</a>
+    </nav>
+    <div class="nav-right">
+      <span class="user-chip" id="userChip"></span>
+      <a class="cart-btn" href="cart.html">🛒 Cart<span class="cart-badge" id="cartBadge">0</span></a>
+      <button class="hamburger" id="hamburgerBtn" aria-label="Toggle menu">☰</button>
+    </div>
+  </div>
+  <div class="stitch light"></div>
+</header>
+
+<section class="hero">
+  <div class="hero-inner">
+    <div>
+      <h1>Gear up for your <span>next innings.</span></h1>
+      <p>Bats, balls, protection and footwear — everything a cricketer needs, picked for club players and weekend warriors alike.</p>
+      <div class="hero-cta">
+        <a href="catalog.html" class="btn btn-primary">Browse Catalog</a>
+        <a href="register.html" class="btn btn-ghost" style="border-color:var(--cream);color:var(--cream);">Create Account</a>
+      </div>
+    </div>
+    <div class="hero-visual" aria-hidden="true"></div>
+  </div>
+</section>
+
+<div class="category-strip">
+  <div class="category-tile">
+    <span class="icon">🏏</span>
+    <h3>Bats</h3>
+    <p>English & Kashmir willow</p>
+  </div>
+  <div class="category-tile">
+    <span class="icon">🧤</span>
+    <h3>Protection</h3>
+    <p>Gloves, pads & helmets</p>
+  </div>
+  <div class="category-tile">
+    <span class="icon">👟</span>
+    <h3>Footwear</h3>
+    <p>Spikes & trainers</p>
+  </div>
+  <div class="category-tile">
+    <span class="icon">🎒</span>
+    <h3>Accessories</h3>
+    <p>Bags, grips & stumps</p>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-inner">
+    <p>CrickGear — built for the love of the game.</p>
+    <nav class="footer-links">
+      <a href="index.html">Home</a>
+      <a href="catalog.html">Catalog</a>
+      <a href="cart.html">Cart</a>
+      <a href="login.html">Login</a>
+      <a href="register.html">Register</a>
+    </nav>
+  </div>
+</footer>
+
+<script src="common.js"></script>
+<script>
+  // Guarded: in a standalone single-file preview, common.js/products.js
+  // (sibling files) may not be reachable, which would otherwise throw an
+  // uncaught ReferenceError here and stop the rest of the page's script.
+  try {
+    initHeader("index");
+  } catch (err) {
+    console.warn("Header script unavailable in this preview:", err);
+  }
+</script>
+</body>
+</html>

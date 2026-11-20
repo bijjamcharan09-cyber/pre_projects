@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Results - {{ quiz_title }}{% endblock %}
+
+{% block content %}
+    <h1>Your Results</h1>
+    <div class="score-banner">
+        <span class="score-number">{{ score }} / {{ total }}</span>
+        <p class="feedback">{{ feedback }}</p>
+    </div>
+
+    {% for r in results %}
+        <div class="question-card {{ 'correct' if r.is_correct else 'incorrect' }}">
+            <p class="question-text">
+                {{ loop.index }}. {{ r.question }}
+                {% if r.is_correct %}
+                    <span class="badge badge-correct">✅ Correct</span>
+                {% else %}
+                    <span class="badge badge-incorrect">❌ Incorrect</span>
+                {% endif %}
+            </p>
+            <p>Your answer: {{ r.user_text }}</p>
+            {% if not r.is_correct %}
+                <p>Correct answer: {{ r.correct_text }}</p>
+                <p class="explanation">💡 {{ r.explanation }}</p>
+            {% endif %}
+        </div>
+    {% endfor %}
+
+    <a href="{{ url_for('home') }}" class="btn btn-primary">Take Quiz Again</a>
+{% endblock %}

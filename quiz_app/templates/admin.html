@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Admin - Quiz Manager{% endblock %}
+
+{% block content %}
+    <h1>Admin Panel</h1>
+
+    <section class="panel">
+        <h2>Quiz Settings</h2>
+        <form method="POST" action="{{ url_for('admin_settings') }}" class="settings-form">
+            <div class="form-row">
+                <label for="quiz_title">Quiz title</label>
+                <input type="text" id="quiz_title" name="quiz_title" value="{{ quiz_title }}">
+            </div>
+
+            <div class="form-row">
+                <label for="num_questions">Number of questions shown per quiz</label>
+                <input type="number" id="num_questions" name="num_questions"
+                       min="1" max="{{ total_available }}" value="{{ num_questions }}">
+                <span class="hint">out of {{ total_available }} total available</span>
+            </div>
+
+            <div class="form-row checkbox-row">
+                <label>
+                    <input type="checkbox" name="randomize" {% if randomize %}checked{% endif %}>
+                    Randomize question order for quiz takers
+                </label>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Save Settings</button>
+        </form>
+    </section>
+
+    <section class="panel">
+        <div class="panel-header">
+            <h2>Questions ({{ total_available }})</h2>
+            <a href="{{ url_for('admin_add') }}" class="btn btn-secondary">+ Add Question</a>
+        </div>
+
+        {% if questions|length == 0 %}
+            <p class="empty-state">No questions yet. Add one above.</p>
+        {% else %}
+            <table class="question-table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Question</th>
+                        <th>Correct Answer</th>
+                        <th>Reorder</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for q in questions %}
+                        <tr>
+                            <td>{{ loop.index }}</td>
+                            <td class="q-text-cell">{{ q.question }}</td>
+                            <td>{{ [q.option1, q.option2, q.option3, q.option4][q.correct_option - 1] }}</td>
+                            <td class="reorder-cell">
+                                <form method="POST" action="{{ url_for('admin_reorder', qid=q.id, direction='up') }}" class="inline-form">
+                                    <button type="submit" class="btn-icon" {% if loop.first %}disabled{% endif %}>▲</button>
+                                </form>
+                                <form method="POST" action="{{ url_for('admin_reorder', qid=q.id, direction='down') }}" class="inline-form">
+                                    <button type="submit" class="btn-icon" {% if loop.last %}disabled{% endif %}>▼</button>
+                                </form>
+                            </td>
+                            <td class="actions-cell">
+                                <a href="{{ url_for('admin_edit', qid=q.id) }}" class="btn btn-small">Edit</a>
+                                <form method="POST" action="{{ url_for('admin_delete', qid=q.id) }}" class="inline-form"
+                                      onsubmit="return confirm('Delete this question?');">
+                                    <button type="submit" class="btn btn-small btn-danger">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% endif %}
+    </section>
+{% endblock %}

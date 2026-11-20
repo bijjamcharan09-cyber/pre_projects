@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Log In — CrickGear</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a href="index.html" class="brand"><span class="seam-dot"></span>CrickGear</a>
+    <nav class="main-nav" id="mainNav">
+      <a href="catalog.html" class="nav-link" data-page="catalog">Catalog</a>
+      <a href="cart.html" class="nav-link" data-page="cart">Cart</a>
+      <a href="login.html" class="nav-link" id="navAuthLink" data-page="login">Login</a>
+    </nav>
+    <div class="nav-right">
+      <span class="user-chip" id="userChip"></span>
+      <a class="cart-btn" href="cart.html">🛒 Cart<span class="cart-badge" id="cartBadge">0</span></a>
+      <button class="hamburger" id="hamburgerBtn" aria-label="Toggle menu">☰</button>
+    </div>
+  </div>
+  <div class="stitch light"></div>
+</header>
+
+<main>
+  <div class="auth-wrap">
+    <h1>Welcome back</h1>
+    <p class="auth-sub">Log in to check out your kit.</p>
+    <div class="form-msg" id="loginMsg" role="alert" aria-live="polite"></div>
+
+    <form id="loginForm" novalidate>
+      <div class="field">
+        <label for="loginEmail">Email</label>
+        <input type="email" id="loginEmail" placeholder="you@example.com" autocomplete="email">
+        <span class="field-error" id="err-loginEmail"></span>
+      </div>
+      <div class="field">
+        <label for="loginPassword">Password</label>
+        <input type="password" id="loginPassword" placeholder="••••••••" autocomplete="current-password">
+        <span class="field-error" id="err-loginPassword"></span>
+      </div>
+      <button type="submit" class="btn btn-primary btn-block">Log In</button>
+    </form>
+
+    <p class="auth-switch">New to CrickGear? <a href="register.html">Create an account</a></p>
+    <p class="auth-switch" style="margin-top:0.4rem;">Demo login: demo@crickgear.com / demo123</p>
+  </div>
+</main>
+
+<footer>
+  <div class="footer-inner">
+    <p>CrickGear — built for the love of the game.</p>
+    <nav class="footer-links">
+      <a href="index.html">Home</a>
+      <a href="catalog.html">Catalog</a>
+      <a href="cart.html">Cart</a>
+      <a href="login.html">Login</a>
+      <a href="register.html">Register</a>
+    </nav>
+  </div>
+</footer>
+
+<script src="products.js"></script>
+<script src="common.js"></script>
+<script>
+  // Guarded: in a standalone single-file preview, common.js/products.js
+  // (sibling files) may not be reachable, which would otherwise throw an
+  // uncaught ReferenceError here and stop the rest of the page's script.
+  try {
+    initHeader("login");
+  } catch (err) {
+    console.warn("Header script unavailable in this preview:", err);
+  }
+
+  function getRedirectTarget(){
+    const params = new URLSearchParams(window.location.search);
+    const target = params.get("redirect");
+    // only allow redirecting to known local pages, never an external URL
+    const allowed = ["cart.html", "catalog.html", "index.html"];
+    return allowed.includes(target) ? target : "index.html";
+  }
+
+  function validateLogin(email, password){
+    let valid = true;
+
+    if (!email){
+      setFieldState("loginEmail", "Email is required.");
+      valid = false;
+    } else if (!EMAIL_RE.test(email)){
+      setFieldState("loginEmail", "Enter a valid email address.");
+      valid = false;
+    } else {
+      setFieldState("loginEmail", "");
+    }
+
+    if (!password){
+      setFieldState("loginPassword", "Password is required.");
+      valid = false;
+    } else {
+      setFieldState("loginPassword", "");
+    }
+
+    return valid;
+  }
+
+  document.getElementById("loginForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    setFormMsg("loginMsg", "", "");
+
+    const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+    const password = document.getElementById("loginPassword").value;
+
+    if (!validateLogin(email, password)){
+      setFormMsg("loginMsg", "error", "Please fix the highlighted fields.");
+      return;
+    }
+
+    const user = getUsers().find(u => u.email.toLowerCase() === email && u.password === password);
+    if (!user){
+      setFormMsg("loginMsg", "error", "Incorrect email or password.");
+      setFieldState("loginPassword", "Check your password and try again.");
+      return;
+    }
+
+    setCurrentUser(user);
+    setFormMsg("loginMsg", "success", "Logged in! Redirecting…");
+    setTimeout(() => { window.location.href = getRedirectTarget(); }, 500);
+  });
+
+  // Clear an individual field's error as the user retypes it
+  ["loginEmail", "loginPassword"].forEach(id => {
+    document.getElementById(id).addEventListener("input", () => setFieldState(id, ""));
+  });
+</script>
+</body>
+</html>

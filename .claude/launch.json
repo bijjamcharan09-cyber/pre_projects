@@ -1,0 +1,12 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "quiz-app",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "flask", "run", "--port=5000"],
+      "port": 5000,
+      "cwd": "C:\\Users\\bijja\\web_projects\\quiz_app"
+    }
+  ]
+}

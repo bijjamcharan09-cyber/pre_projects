@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Catalog — CrickGear</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a href="index.html" class="brand"><span class="seam-dot"></span>CrickGear</a>
+    <nav class="main-nav" id="mainNav">
+      <a href="catalog.html" class="nav-link" data-page="catalog">Catalog</a>
+      <a href="cart.html" class="nav-link" data-page="cart">Cart</a>
+      <a href="login.html" class="nav-link" id="navAuthLink" data-page="login">Login</a>
+    </nav>
+    <div class="nav-right">
+      <span class="user-chip" id="userChip"></span>
+      <a class="cart-btn" href="cart.html">🛒 Cart<span class="cart-badge" id="cartBadge">0</span></a>
+      <button class="hamburger" id="hamburgerBtn" aria-label="Toggle menu">☰</button>
+    </div>
+  </div>
+  <div class="stitch light"></div>
+</header>
+
+<main>
+  <div class="page-head">
+    <p class="eyebrow">Full Kit, Fair Price</p>
+    <h1>The Catalog</h1>
+  </div>
+
+  <section class="add-product-panel" style="max-width: 800px; margin: 0 auto 24px; padding: 20px; border: 1px solid #e5e7eb; border-radius: 14px; background: #fff; box-shadow: 0 8px 20px rgba(0,0,0,0.04);">
+    <h2 style="margin-bottom: 16px;">Add a Product</h2>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px;">
+      <input type="text" data-product-field="name" placeholder="Product name" style="padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 8px;">
+      <input type="text" data-product-field="cat" placeholder="Category" style="padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 8px;">
+      <input type="number" data-product-field="price" placeholder="Price" style="padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 8px;">
+      <div style="display: flex; flex-direction: column; gap: 8px;">
+        <label for="productImageInput" class="btn btn-primary btn-sm" style="text-align: center; display: inline-block; cursor: pointer;">Add image</label>
+        <input id="productImageInput" type="file" accept="image/*" style="display: none;">
+        <input type="text" data-product-field="icon" placeholder="Image URL or emoji" style="padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 8px;">
+      </div>
+      <div style="display: flex; align-items: center; justify-content: center; min-height: 80px; border: 1px dashed #d1d5db; border-radius: 12px; background: #f9fafb;">
+        <img id="productImagePreview" src="" alt="Product preview" hidden style="max-width: 70px; max-height: 70px; object-fit: cover; border-radius: 10px;">
+      </div>
+      <textarea data-product-field="desc" rows="2" placeholder="Description" style="grid-column: 1 / -1; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 8px; resize: vertical;"></textarea>
+    </div>
+    <div style="margin-top: 12px;">
+      <button id="addProductBtn" class="btn btn-primary" type="button">Add Product</button>
+    </div>
+  </section>
+
+  <div class="filter-row" id="filterRow"></div>
+  <div class="catalog-grid" id="catalogGrid"></div>
+
+  <!-- Product Detail Modal -->
+  <div id="productModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.7); z-index: 1000; align-items: center; justify-content: center; flex-wrap: wrap; padding: 20px;">
+    <div style="position: relative; background: white; border-radius: 16px; padding: 24px; max-width: 600px; width: 100%; max-height: 80vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.3); margin: auto;">
+      <button id="closeProductModal" style="position: absolute; top: 12px; right: 12px; background: none; border: none; font-size: 28px; cursor: pointer; color: #6b7280; padding: 0; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center;">×</button>
+      <div id="modalContent"></div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="footer-inner">
+    <p>CrickGear — built for the love of the game.</p>
+    <nav class="footer-links">
+      <a href="index.html">Home</a>
+      <a href="catalog.html">Catalog</a>
+      <a href="cart.html">Cart</a>
+      <a href="login.html">Login</a>
+      <a href="register.html">Register</a>
+    </nav>
+  </div>
+</footer>
+
+<script src="products.js"></script>
+<script src="common.js"></script>
+<script>
+  // Guarded: in a standalone single-file preview, common.js/products.js
+  // (sibling files) may not be reachable, which would otherwise throw an
+  // uncaught ReferenceError here and stop the rest of the page's script.
+  try {
+    initHeader("catalog");
+  } catch (err) {
+    console.warn("Header script unavailable in this preview:", err);
+  }
+
+  let activeFilter = "All";
+
+  function renderProductMedia(icon) {
+    if (isImageValue(icon)) {
+      return `<img src="${icon}" alt="Product image" style="width: 100%; height: 100%; object-fit: cover; border-radius: 12px;">`;
+    }
+    return icon || "🛍️";
+  }
+
+  function openProductDetail(product) {
+    const modal = document.getElementById("productModal");
+    const modalContent = document.getElementById("modalContent");
+
+    const mediaDisplay = isImageValue(product.icon)
+      ? `<img src="${product.icon}" alt="${product.name}" style="width: 100%; height: 300px; object-fit: cover; border-radius: 12px; margin-bottom: 20px;">`
+      : `<div style="font-size: 80px; text-align: center; margin-bottom: 20px;">${product.icon}</div>`;
+
+    modalContent.innerHTML = `
+      ${mediaDisplay}
+      <h2 style="margin: 0 0 12px 0; font-size: 28px;">${product.name}</h2>
+      <span style="display: inline-block; background: #e5e7eb; color: #374151; padding: 4px 12px; border-radius: 20px; font-size: 14px; margin-bottom: 16px;">${product.cat}</span>
+      <p style="margin: 0 0 16px 0; font-size: 16px; line-height: 1.6; color: #4b5563;">${product.desc}</p>
+      <div style="border-top: 1px solid #e5e7eb; padding-top: 16px; margin-top: 16px;">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px;">
+          <span style="font-size: 24px; font-weight: bold; color: #059669;">₹${product.price.toLocaleString("en-IN")}</span>
+          <div style="display: flex; gap: 8px;">
+            <button class="btn btn-primary" data-modal-add="${product.id}" style="flex: 1;">Add to Cart</button>
+            <button class="btn btn-danger" data-modal-delete="${product.id}">Delete</button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    modal.style.display = "flex";
+
+    const modalAddBtn = modalContent.querySelector(`[data-modal-add]`);
+    const modalDeleteBtn = modalContent.querySelector(`[data-modal-delete]`);
+
+    modalAddBtn?.addEventListener("click", () => {
+      addToCart(parseInt(modalAddBtn.dataset.modalAdd, 10));
+      modal.style.display = "none";
+    });
+
+    modalDeleteBtn?.addEventListener("click", () => {
+      const deleted = deleteProduct(parseInt(modalDeleteBtn.dataset.modalDelete, 10));
+      if (deleted) {
+        alert(`${deleted.name} deleted from catalog.`);
+        modal.style.display = "none";
+        renderFilters();
+        renderCatalog();
+      }
+    });
+  }
+
+  document.getElementById("closeProductModal")?.addEventListener("click", () => {
+    document.getElementById("productModal").style.display = "none";
+  });
+
+  document.getElementById("productModal")?.addEventListener("click", (event) => {
+    if (event.target.id === "productModal") {
+      document.getElementById("productModal").style.display = "none";
+    }
+  });
+
+  function renderFilters(){
+    const row = document.getElementById("filterRow");
+    row.innerHTML = "";
+    CATEGORIES.forEach(cat => {
+      const chip = document.createElement("button");
+      chip.className = "filter-chip" + (cat === activeFilter ? " active" : "");
+      chip.textContent = cat;
+      chip.addEventListener("click", () => {
+        activeFilter = cat;
+        renderFilters();
+        renderCatalog();
+      });
+      row.appendChild(chip);
+    });
+  }
+
+  function renderCatalog(){
+    const grid = document.getElementById("catalogGrid");
+    grid.innerHTML = "";
+    const list = PRODUCTS.filter(p => activeFilter === "All" || p.cat === activeFilter);
+    list.forEach(p => {
+      const card = document.createElement("div");
+      card.className = "product-card";
+      card.style.cursor = "pointer";
+      card.innerHTML = `
+        <div class="product-media">${renderProductMedia(p.icon)}</div>
+        <div class="product-body">
+          <span class="product-cat">${p.cat}</span>
+          <h3 class="product-name">${p.name}</h3>
+          <p class="product-desc">${p.desc.substring(0, 60)}...</p>
+          <div class="product-foot">
+            <span class="price">₹${p.price.toLocaleString("en-IN")}</span>
+            <button class="btn btn-primary btn-sm" data-add="${p.id}">Add to Cart</button>
+            <button class="btn btn-danger btn-sm" data-delete="${p.id}">Delete</button>
+          </div>
+        </div>`;
+      
+      card.addEventListener("click", (event) => {
+        if (!event.target.classList.contains("btn")) {
+          openProductDetail(p);
+        }
+      });
+      
+      grid.appendChild(card);
+    });
+    grid.querySelectorAll("[data-add]").forEach(btn => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        addToCart(parseInt(btn.dataset.add, 10));
+      });
+    });
+    grid.querySelectorAll("[data-delete]").forEach(btn => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const deleted = deleteProduct(parseInt(btn.dataset.delete, 10));
+        if (deleted) {
+          alert(`${deleted.name} deleted from catalog.`);
+          renderFilters();
+          renderCatalog();
+        }
+      });
+    });
+  }
+
+  const productFields = () => [
+    document.querySelector('[data-product-field="name"]'),
+    document.querySelector('[data-product-field="cat"]'),
+    document.querySelector('[data-product-field="price"]'),
+    document.querySelector('[data-product-field="icon"]'),
+    document.querySelector('[data-product-field="desc"]')
+  ].filter(Boolean);
+
+  const productImageInput = document.getElementById("productImageInput");
+  const productImagePreview = document.getElementById("productImagePreview");
+
+  productImageInput?.addEventListener("change", (event) => {
+    const file = event.target.files && event.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      const imageData = reader.result;
+      document.querySelector('[data-product-field="icon"]').value = imageData;
+      productImagePreview.src = imageData;
+      productImagePreview.hidden = false;
+    };
+    reader.readAsDataURL(file);
+  });
+
+  document.getElementById("addProductBtn")?.addEventListener("click", () => {
+    const name = document.querySelector('[data-product-field="name"]').value;
+    const cat = document.querySelector('[data-product-field="cat"]').value;
+    const price = document.querySelector('[data-product-field="price"]').value;
+    const icon = document.querySelector('[data-product-field="icon"]').value;
+    const desc = document.querySelector('[data-product-field="desc"]').value;
+
+    const product = addProduct({ name, cat, price, icon, desc });
+
+    if (product) {
+      productFields().forEach(field => field.value = "");
+      productImageInput.value = "";
+      productImagePreview.src = "";
+      productImagePreview.hidden = true;
+      activeFilter = "All";
+      renderFilters();
+      renderCatalog();
+      alert(`${product.name} added to the catalog.`);
+    } else {
+      alert("Please enter a valid product name and price.");
+    }
+  });
+
+  try {
+    renderFilters();
+    renderCatalog();
+  } catch (err) {
+    console.warn("Catalog script unavailable in this preview:", err);
+  }
+</script>
+</body>
+</html>

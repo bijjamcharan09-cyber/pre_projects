@@ -1,0 +1,732 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>CrickGear</title>
+    <style>
+        :root {
+            --p: #16382a;
+            --pl: #24533e;
+            --c: #f6f1e6;
+            --g: #c8983f;
+            --r: #b94132;
+            --w: #fff;
+            --i: #292922;
+            --m: #7a7568
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            background: #f4efe4;
+            color: var(--i);
+            font-family: Arial, sans-serif
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit
+        }
+
+        button,
+        input,
+        textarea {
+            font: inherit
+        }
+
+        button {
+            cursor: pointer
+        }
+
+        .topbar {
+            background: var(--p);
+            color: var(--c);
+            position: sticky;
+            top: 0;
+            z-index: 5
+        }
+
+        .topbar-inner {
+            max-width: 1200px;
+            margin: auto;
+            min-height: 68px;
+            padding: 0 20px;
+            display: flex;
+            align-items: center;
+            gap: 25px
+        }
+
+        .brand {
+            font: bold 25px Georgia;
+            margin-right: auto
+        }
+
+        .seam-dot {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--r);
+            margin-right: 7px
+        }
+
+        .main-nav {
+            display: flex;
+            gap: 25px
+        }
+
+        .nav-link {
+            font-size: 13px;
+            font-weight: bold;
+            text-transform: uppercase;
+            color: #e9e1cf;
+            padding: 23px 0;
+            border-bottom: 2px solid transparent
+        }
+
+        .nav-link.active,
+        .nav-link:hover {
+            border-color: var(--g);
+            color: #fff
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 12px
+        }
+
+        .cart-btn {
+            background: var(--pl);
+            border: 1px solid #ffffff33;
+            border-radius: 99px;
+            padding: 8px 13px
+        }
+
+        .cart-badge {
+            background: var(--r);
+            border-radius: 50%;
+            display: inline-grid;
+            place-items: center;
+            min-width: 20px;
+            height: 20px;
+            font-size: 11px;
+            margin-left: 5px
+        }
+
+        .hamburger {
+            display: none;
+            background: none;
+            border: 0;
+            color: var(--c);
+            font-size: 24px
+        }
+
+        .hero {
+            background: var(--p);
+            color: var(--c)
+        }
+
+        .hero-inner {
+            max-width: 1200px;
+            margin: auto;
+            padding: 70px 20px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            align-items: center;
+            gap: 25px
+        }
+
+        .hero h1 {
+            font: 600 clamp(36px, 6vw, 58px)/1.08 Georgia;
+            margin: 0 0 18px
+        }
+
+        .hero h1 span {
+            color: var(--g)
+        }
+
+        .hero p {
+            max-width: 520px;
+            color: #e9e1cf;
+            line-height: 1.6
+        }
+
+        .hero-cta {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap
+        }
+
+        .hero-visual {
+            width: min(290px, 80vw);
+            aspect-ratio: 1;
+            border-radius: 50%;
+            margin: auto;
+            background: radial-gradient(circle at 30% 25%, #d35b48, #8f2d24 70%);
+            position: relative
+        }
+
+        .hero-visual:after {
+            content: '';
+            position: absolute;
+            inset: 10%;
+            border: 8px dashed #f6f1e6cc;
+            border-radius: 50%
+        }
+
+        .btn {
+            border: 0;
+            border-radius: 8px;
+            padding: 10px 16px;
+            font-weight: bold;
+            display: inline-block
+        }
+
+        .btn-primary {
+            background: var(--r);
+            color: #fff
+        }
+
+        .btn-ghost {
+            background: transparent;
+            border: 1px solid currentColor;
+            color: var(--p)
+        }
+
+        .hero .btn-ghost {
+            color: var(--c)
+        }
+
+        .btn-block {
+            width: 100%
+        }
+
+        .btn-sm {
+            padding: 7px 10px;
+            font-size: 12px
+        }
+
+        .category-strip {
+            max-width: 1200px;
+            margin: 42px auto;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px
+        }
+
+        .category-tile,
+        .product-card,
+        .auth-wrap,
+        .add-panel,
+        .empty-state {
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px #16382a14
+        }
+
+        .category-tile {
+            text-align: center;
+            padding: 25px 12px
+        }
+
+        .category-tile .icon {
+            font-size: 35px
+        }
+
+        .category-tile h3 {
+            margin: 10px 0 5px
+        }
+
+        .category-tile p,
+        .product-desc {
+            color: var(--m);
+            font-size: 13px;
+            margin: 0;
+            line-height: 1.45
+        }
+
+        main {
+            max-width: 1200px;
+            margin: auto;
+            padding: 42px 20px 70px;
+            min-height: 65vh
+        }
+
+        .eyebrow {
+            color: var(--r);
+            font-size: 12px;
+            font-weight: bold;
+            letter-spacing: 2px;
+            text-transform: uppercase
+        }
+
+        .page-head h1 {
+            margin: 5px 0 25px;
+            font: 600 34px Georgia;
+            color: var(--p)
+        }
+
+        .filter-row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin: 20px 0
+        }
+
+        .filter-chip {
+            border: 1px solid #16382a44;
+            border-radius: 99px;
+            background: #fff;
+            color: var(--p);
+            padding: 8px 15px;
+            font-weight: bold
+        }
+
+        .filter-chip.active {
+            background: var(--p);
+            color: var(--c)
+        }
+
+        .catalog-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 20px
+        }
+
+        .product-card {
+            overflow: hidden;
+            display: flex;
+            flex-direction: column
+        }
+
+        .product-media {
+            height: 145px;
+            display: grid;
+            place-items: center;
+            font-size: 52px;
+            background: linear-gradient(140deg, #e9e1cf, #f6f1e6);
+            overflow: hidden
+        }
+
+        .product-media img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover
+        }
+
+        .product-body {
+            padding: 17px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            flex: 1
+        }
+
+        .product-cat {
+            font-size: 11px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: var(--g);
+            font-weight: bold
+        }
+
+        .product-name {
+            font-size: 16px;
+            margin: 0
+        }
+
+        .product-foot {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            margin-top: auto
+        }
+
+        .price {
+            font: bold 18px Georgia;
+            color: var(--p);
+            margin-right: auto
+        }
+
+        .add-panel {
+            padding: 20px;
+            margin-bottom: 22px
+        }
+
+        .add-panel h2 {
+            margin: 0 0 14px;
+            color: var(--p);
+            font-size: 20px
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px
+        }
+
+        .field input,
+        .add-panel input,
+        .add-panel textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #d5cdbd;
+            border-radius: 7px;
+            background: #fcfaf5
+        }
+
+        .add-panel textarea {
+            grid-column: 1/-1
+        }
+
+        .auth-wrap {
+            max-width: 430px;
+            margin: auto;
+            padding: 30px
+        }
+
+        .auth-wrap h1 {
+            color: var(--p);
+            margin: 0 0 5px
+        }
+
+        .auth-sub {
+            color: var(--m);
+            font-size: 14px
+        }
+
+        .field {
+            margin: 16px 0
+        }
+
+        .field label {
+            display: block;
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 5px
+        }
+
+        .form-msg {
+            display: none;
+            padding: 10px;
+            border-radius: 7px;
+            font-size: 13px
+        }
+
+        .form-msg.error {
+            display: block;
+            background: #fbeae8;
+            color: #8f2d24
+        }
+
+        .form-msg.success {
+            display: block;
+            background: #e7f1e9;
+            color: var(--p)
+        }
+
+        .auth-switch {
+            text-align: center;
+            color: var(--m);
+            font-size: 13px
+        }
+
+        .auth-switch a {
+            color: var(--r);
+            font-weight: bold
+        }
+
+        .cart-layout {
+            display: grid;
+            grid-template-columns: 1fr 340px;
+            gap: 25px
+        }
+
+        .cart-list {
+            display: grid;
+            gap: 12px
+        }
+
+        .cart-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            background: #fff;
+            border-radius: 12px;
+            padding: 15px
+        }
+
+        .cart-item-media {
+            width: 65px;
+            height: 65px;
+            display: grid;
+            place-items: center;
+            background: var(--c);
+            font-size: 30px;
+            border-radius: 8px
+        }
+
+        .cart-item-info {
+            flex: 1
+        }
+
+        .cart-item-info h3 {
+            font-size: 15px;
+            margin: 0 0 5px
+        }
+
+        .cart-item-info span {
+            font-size: 12px;
+            color: var(--m)
+        }
+
+        .qty-control {
+            display: flex;
+            align-items: center;
+            gap: 8px
+        }
+
+        .qty-control button {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            border: 1px solid var(--p);
+            background: #fff;
+            color: var(--p)
+        }
+
+        .bar-button {
+            background: var(--p);
+            color: var(--c);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            display: block
+        }
+
+        .cart-item-price {
+            font: bold 17px Georgia;
+            color: var(--p);
+            min-width: 75px;
+            text-align: right
+        }
+
+        .remove-btn {
+            border: 0;
+            background: none;
+            color: #aaa
+        }
+
+        .summary-card {
+            background: var(--p);
+            color: var(--c);
+            border-radius: 12px;
+            padding: 23px
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            color: #e9e1cf;
+            font-size: 14px
+        }
+
+        .summary-row.total {
+            border-top: 1px solid #ffffff33;
+            margin-top: 8px;
+            padding-top: 15px;
+            color: #fff;
+            font: bold 20px Georgia
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--m)
+        }
+
+        .empty-state .icon {
+            font-size: 45px
+        }
+
+        footer {
+            background: var(--p);
+            color: #e9e1cf;
+            padding: 25px 20px;
+            font-size: 13px
+        }
+
+        .footer-inner {
+            max-width: 1200px;
+            margin: auto;
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            flex-wrap: wrap
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 18px;
+            flex-wrap: wrap
+        }
+
+        .product-media svg,
+        .cart-item-media svg,
+        .category-tile .icon svg,
+        .empty-state .icon svg {
+            width: 58px;
+            height: 58px;
+            display: block
+        }
+
+        .cart-item-media svg {
+            width: 36px;
+            height: 36px
+        }
+
+        .category-tile .icon svg {
+            width: 42px;
+            height: 42px;
+            margin: auto
+        }
+
+        .product-media svg {
+            width: 72px;
+            height: 72px
+        }
+
+        .product-media {
+            color: #8f2d24
+        }
+
+        .icon-stroke {
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round
+        }
+
+        .icon-fill {
+            fill: currentColor;
+            stroke: none
+        }
+
+        .product-media:has(svg) {
+            background: linear-gradient(145deg, #e9e1cf, #fffaf0)
+        }
+
+        @media(max-width:720px) {
+            .main-nav {
+                position: absolute;
+                top: 68px;
+                left: 0;
+                right: 0;
+                background: var(--p);
+                display: none;
+                flex-direction: column;
+                padding: 8px 20px 15px;
+                gap: 0
+            }
+
+            .main-nav.open {
+                display: flex
+            }
+
+            .nav-link {
+                padding: 12px 0
+            }
+
+            .hamburger {
+                display: block
+            }
+
+            .user-chip {
+                display: none
+            }
+
+            .hero-inner {
+                grid-template-columns: 1fr;
+                text-align: center
+            }
+
+            .hero p {
+                margin: auto auto 18px
+            }
+
+            .hero-visual {
+                order: -1;
+                width: 190px
+            }
+
+            .category-strip {
+                grid-template-columns: repeat(2, 1fr);
+                margin-top: 25px
+            }
+
+            .cart-layout {
+                grid-template-columns: 1fr
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr
+            }
+
+            .cart-item {
+                flex-wrap: wrap
+            }
+
+            .cart-item-price {
+                width: 100%;
+                text-align: left
+            }
+
+            .footer-inner {
+                justify-content: center;
+                text-align: center
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header class="topbar">
+        <div class="topbar-inner"><a href="#home" class="brand"><span class="seam-dot"></span>CrickGear</a>
+            <nav class="main-nav" id="mainNav"><a href="#catalog" class="nav-link" data-page="catalog">Catalog</a><a
+                    href="#cart" class="nav-link" data-page="cart">Cart</a><a href="#login" class="nav-link"
+                    id="authLink" data-page="login">Login</a></nav>
+            <div class="nav-right"><span class="user-chip" id="userChip"></span><a class="cart-btn"
+                    href="#cart">Cart<span class="cart-badge" id="cartBadge">0</span></a><button class="hamburger"
+                    id="hamburgerBtn">Menu</button></div>
+            <div class="bar-button">
+                <nav class="bar-button"><a href="#home">Home</a>
+            </div>
+        </div>
+    </header>
+    <div id="app"></div>
+    <footer>
+        <div class="footer-inner"><span>CrickGear - built for the love of the game.</span>
+            <nav class="footer-links"><a href="#home">Home</a><a href="#catalog">Catalog</a><a href="#cart">Cart</a><a
+                    href="#login">Login</a><a href="#register">Register</a></nav>
+        </div>
+    </footer>
+    <script>
+        /* common.js + products.js embedded: cart, account and catalog data persist in localStorage. */
+        const K = { u: 'crickgear_users', s: 'crickgear_currentUser', c: 'crickgear_cart', p: 'crickgear_products' }, get = k => localStorage.getItem(k), put = (k, v) => localStorage.setItem(k, v); const seed = [['English Willow Pro Bat', 'Bats', 8999, 'ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â°ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¦ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¸ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚ÂÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â', 'Grade 1 willow, mid-swell profile for power hitters.'], ['Kashmir Willow Trainer Bat', 'Bats', 2499, 'ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â°ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¦ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¸ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚ÂÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â', 'Durable all-rounder bat, ideal for practice nets.'], ['Match Leather Ball', 'Balls', 699, 'ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â°ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¦ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¸ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚ÂÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â´', 'Four-piece leather ball with hand-stitched seam.'], ['Batting Gloves', 'Protection', 1899, 'ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â°ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¦ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¸ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â§ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¤', 'Sweat-wicking palm with reinforced finger guards.'], ['Titanium Batting Pads', 'Protection', 3299, 'ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â°ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¦ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¸ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¦ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Âµ', 'Lightweight leg guards with triple-strap fit.'], ['Stainless Steel Helmet', 'Protection', 4599, 'ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â°ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¦ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¸ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚ÂªÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Â¦ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ', 'Adjustable grille helmet, ICC specification.'], ['Cricket Spikes', 'Footwear', 3799, 'ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â°ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¦ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¸ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¹ÃƒÆ’Ã¢â‚¬Â¦ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¦ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¸', 'Full-length spikes for pace and grip on turf.'], ['Kit Duffel Bag', 'Accessories', 2999, 'ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â°ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¦ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¸ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¦ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â½ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¾ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢', 'Wheeled bag with bat and boot compartments.'], ['Bat Grip Set', 'Accessories', 249, 'ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â°ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¦ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¸ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¦ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â½ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚ÂÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¯ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¸ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â', 'Pack of 3 tacky grips included.']]; let P = JSON.parse(get(K.p) || 'null') || seed.map((x, i) => ({ id: i + 1, name: x[0], cat: x[1], price: x[2], icon: x[3], desc: x[4] })); P.forEach((x, i) => x.icon = ["bat", "bat", "ball", "gloves", "pads", "helmet", "shoes", "bag", "grip"][i] || "gear"); const iconSvg = n => { const d = { bat: "<path class=icon-stroke d=M20,48 43,25M16,54l8-8M39,21l4-4 7,7-4,4/>", ball: "<circle class=icon-stroke cx=32 cy=32 r=20/><path class=icon-stroke d=M18,20c9,5 17,12 27,24/>", gloves: "<path class=icon-stroke d=M20,48V23c0-3 4-3 4,0v12M24,30V15c0-3 4-3 4,0v19M28,30V13c0-3 4-3 4,0v21M32,32V16c0-3 4-3 4,0v19l5-5c3-3 7,1 4,4l-9,13H25c-3,0-5-2-5-5z/>", pads: "<path class=icon-stroke d=M22,10h20v44H22zM22,24h20M22,40h20/>", helmet: "<path class=icon-stroke d=M13,34c0-14 8-23 19-23s19 9 19 23v8H13zM13,34h38M21,42l-5 12M28,42l-2 12M36,42l2 12M44,42l6 12/>", shoes: "<path class=icon-stroke d=m18,14 12,4 5,17 14,7c5,2 4,8-2,8H14c-4,0-5-5-1-7l13-8-8-21zM16,50h34/>", bag: "<rect class=icon-stroke x=12 y=20 width=40 height=31 rx=4/><path class=icon-stroke d=M23,20v-5c0-4 3-6 9-6s9 2 9 6v5M12,34h40/>", grip: "<path class=icon-stroke d=M18,13h28M18,51h28M21,13v38M43,13v38M25,20h14M25,28h14M25,36h14M25,44h14/>", gear: "<circle class=icon-stroke cx=32 cy=32 r=10/><path class=icon-stroke d=M32,8l4,6 7,1 2,7 7,4-4,6 1,7-7,3-3,7-7-2-6,4-5-6-7-1-1-7-6-4 4-6-1-7 7-3 3-7 7,2z/>" }; return "<svg viewBox=0 0 64 64 aria-hidden=true>" + (d[n] || d.gear) + "</svg>" };; const C = () => ['All', ...new Set(P.map(x => x.cat))], money = n => 'Rs. ' + n.toLocaleString('en-IN'), U = () => JSON.parse(get(K.s) || 'null'), cart = () => JSON.parse(get(K.c) || '[]'); function header() { cartBadge.textContent = cart().reduce((a, x) => a + x.qty, 0); userChip.textContent = U() ? 'Hi, ' + U().name.split(' ')[0] : ''; authLink.textContent = U() ? 'Logout' : 'Login'; authLink.href = U() ? '#logout' : '#login' } function add(id) { let c = cart(), x = c.find(x => x.id == id); x ? x.qty++ : c.push({ id, qty: 1 }); put(K.c, JSON.stringify(c)); header() }
+        function card(x) { let m = /^(https?:|data:image|blob:)/i.test(x.icon) ? `<img src="${x.icon}" alt="${x.name}">` : iconSvg(x.icon); return `<article class="product-card"><div class="product-media">${m}</div><div class="product-body"><span class="product-cat">${x.cat}</span><h3 class="product-name">${x.name}</h3><p class="product-desc">${x.desc}</p><div class="product-foot"><span class="price">${money(x.price)}</span><button class="btn btn-primary btn-sm" data-add="${x.id}">Add</button></div></div></article>` }
+        function page(r) { if (r === 'home') return `<section class="hero"><div class="hero-inner"><div><h1>Gear up for your <span>next innings.</span></h1><p>Bats, balls, protection and footwear - everything a cricketer needs for club players and weekend warriors alike.</p><div class="hero-cta"><a href="#catalog" class="btn btn-primary">Browse Catalog</a><a href="#register" class="btn btn-ghost">Create Account</a></div></div><div class="hero-visual"></div></div></section><div class="category-strip">${[['bat', 'Bats'], ['gloves', 'Protection'], ['shoes', 'Footwear'], ['bag', 'Accessories']].map(x => `<div class="category-tile"><span class="icon">${iconSvg(x[0])}</span><h3>${x[1]}</h3><p>Built for your next match</p></div>`).join('')}</div>`; if (r === 'catalog') return `<main><div class="page-head"><p class="eyebrow">Full Kit, Fair Price</p><h1>The Catalog</h1></div><div class="add-panel"><h2>Add a Product</h2><div class="form-grid"><input id="nn" placeholder="Product name"><input id="nc" placeholder="Category"><input id="np" type="number" placeholder="Price"><input id="ni" placeholder="Image URL or icon name"><textarea id="nd" placeholder="Description"></textarea></div><br><button class="btn btn-primary" id="addP">Add Product</button></div><div class="filter-row">${C().map(x => `<button class="filter-chip" data-filter="${x}">${x}</button>`).join('')}</div><div class="catalog-grid" id="grid">${P.map(card).join('')}</div></main>`; if (r === 'cart') { let c = cart(), sub = 0; if (!c.length) return `<main><div class="page-head"><p class="eyebrow">Before You Head Out</p><h1>Your Cart</h1></div><div class="empty-state"><span class="icon">${iconSvg("bat")}</span><h3>Your cart is empty</h3><p>Head to the catalog and gear up for the next match.</p><a class="btn btn-ghost" href="#catalog">Browse Catalog</a></div></main>`; let rows = c.map(i => { let x = P.find(p => p.id == i.id); sub += x.price * i.qty; return `<div class="cart-item"><div class="cart-item-media">${iconSvg(x.icon)}</div><div class="cart-item-info"><h3>${x.name}</h3><span>${money(x.price)} each</span></div><div class="qty-control"><button data-q="${x.id}" data-d="-1" aria-label="Decrease quantity">-</button><b>${i.qty}</b><button data-q="${x.id}" data-d="1">+</button></div><div class="cart-item-price">${money(x.price * i.qty)}</div><button class="remove-btn" data-x="${x.id}" aria-label="Remove item">Remove</button></div>` }).join(''), ship = sub >= 3000 ? 0 : 149; return `<main><div class="page-head"><p class="eyebrow">Before You Head Out</p><h1>Your Cart</h1></div><div class="cart-layout"><div class="cart-list">${rows}</div><aside class="summary-card"><h2>Order Summary</h2><div class="summary-row"><span>Subtotal</span><span>${money(sub)}</span></div><div class="summary-row"><span>Shipping</span><span>${ship ? money(ship) : 'Free'}</span></div><div class="summary-row total"><span>Total</span><span>${money(sub + ship)}</span></div><button class="btn btn-primary btn-block" id="checkout">${U() ? 'Checkout' : 'Log In to Checkout'}</button></aside></div></main>` } let reg = r === 'register'; return `<main><div class="auth-wrap"><h1>${reg ? 'Create your account' : 'Welcome back'}</h1><p class="auth-sub">${reg ? 'Join CrickGear today.' : 'Log in to check out your kit.'}</p><div id="msg" class="form-msg"></div><form id="form">${reg ? '<div class="field"><label>Name</label><input id="name" required></div>' : ''}<div class="field"><label>Email</label><input id="email" type="email" required></div><div class="field"><label>Password</label><input id="pw" type="password" required></div><button class="btn btn-primary btn-block">${reg ? 'Create Account' : 'Log In'}</button></form><p class="auth-switch">${reg ? 'Already have an account?' : 'New to CrickGear?'} <a href="#${reg ? 'login' : 'register'}">${reg ? 'Log in' : 'Create an account'}</a></p></div></main>` }
+        function render() { let r = (location.hash.slice(1) || 'home').split('?')[0], root = document.getElementById('app'); root.innerHTML = page(r); header(); document.querySelectorAll('[data-add]').forEach(b => b.onclick = () => add(+b.dataset.add)); document.querySelectorAll('[data-q]').forEach(b => b.onclick = () => { let c = cart(), x = c.find(x => x.id == b.dataset.q); x.qty += +b.dataset.d; put(K.c, JSON.stringify(c.filter(x => x.qty > 0))); render() }); document.querySelectorAll('[data-x]').forEach(b => b.onclick = () => { put(K.c, JSON.stringify(cart().filter(x => x.id != b.dataset.x))); render() }); document.querySelectorAll('[data-filter]').forEach(b => b.onclick = () => { document.querySelectorAll('[data-filter]').forEach(x => x.classList.remove('active')); b.classList.add('active'); document.getElementById('grid').innerHTML = P.filter(x => b.dataset.filter === 'All' || x.cat === b.dataset.filter).map(card).join(''); document.querySelectorAll('[data-add]').forEach(x => x.onclick = () => add(+x.dataset.add)) }); let addBtn = document.getElementById('addP'); addBtn && addBtn.addEventListener('click', () => { let nn = document.getElementById('nn'), nc = document.getElementById('nc'), np = document.getElementById('np'), ni = document.getElementById('ni'), nd = document.getElementById('nd'); if (!nn.value || !np.value) return alert('Enter a product name and price.'); P.push({ id: Date.now(), name: nn.value, cat: nc.value || 'Accessories', price: +np.value, icon: ni.value || 'ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â°ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¦ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¸ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚ÂºÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚ÂÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¯ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¸ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â', desc: nd.value || 'Custom product.' }); put(K.p, JSON.stringify(P)); render() }); let checkout = document.getElementById('checkout'); checkout && checkout.addEventListener('click', () => { if (!U()) return location.hash = '#login'; alert('Order placed! Thanks for shopping with CrickGear, ' + U().name + '.'); put(K.c, '[]'); render() }); let f = document.getElementById('form'); f && f.addEventListener('submit', e => { e.preventDefault(); let us = JSON.parse(get(K.u) || '[]'), emailValue = document.getElementById('email').value.trim(), passwordValue = document.getElementById('pw').value, msg = document.getElementById('msg'); if (r === 'register') { let nameValue = document.getElementById('name').value.trim(); if (!nameValue) return msg.className = 'form-msg error', msg.textContent = 'Please enter your name.'; if (us.some(x => x.email === emailValue)) return msg.className = 'form-msg error', msg.textContent = 'Email already registered.'; let x = { name: nameValue, email: emailValue, password: passwordValue }; us.push(x); put(K.u, JSON.stringify(us)); put(K.s, JSON.stringify(x)); location.hash = '#home' } else { let x = us.find(x => x.email === emailValue && x.password === passwordValue); if (!x) return msg.className = 'form-msg error', msg.textContent = 'Incorrect email or password.'; put(K.s, JSON.stringify(x)); location.hash = '#home' } }) }
+        hamburgerBtn.onclick = () => mainNav.classList.toggle('open'); authLink.onclick = e => { if (U()) { e.preventDefault(); localStorage.removeItem(K.s); location.hash = '#home' } }; addEventListener('hashchange', render); render();
+    </script>
+</body>
+
+</html>

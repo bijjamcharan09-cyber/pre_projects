@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cart — CrickGear</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a href="index.html" class="brand"><span class="seam-dot"></span>CrickGear</a>
+    <nav class="main-nav" id="mainNav">
+      <a href="catalog.html" class="nav-link" data-page="catalog">Catalog</a>
+      <a href="cart.html" class="nav-link" data-page="cart">Cart</a>
+      <a href="login.html" class="nav-link" id="navAuthLink" data-page="login">Login</a>
+    </nav>
+    <div class="nav-right">
+      <span class="user-chip" id="userChip"></span>
+      <a class="cart-btn" href="cart.html">🛒 Cart<span class="cart-badge" id="cartBadge">0</span></a>
+      <button class="hamburger" id="hamburgerBtn" aria-label="Toggle menu">☰</button>
+    </div>
+  </div>
+  <div class="stitch light"></div>
+</header>
+
+<main>
+  <div class="page-head">
+    <p class="eyebrow">Before You Head Out</p>
+    <h1>Your Cart</h1>
+  </div>
+  <div id="cartContent"></div>
+</main>
+
+<footer>
+  <div class="footer-inner">
+    <p>CrickGear — built for the love of the game.</p>
+    <nav class="footer-links">
+      <a href="index.html">Home</a>
+      <a href="catalog.html">Catalog</a>
+      <a href="cart.html">Cart</a>
+      <a href="login.html">Login</a>
+      <a href="register.html">Register</a>
+    </nav>
+  </div>
+</footer>
+
+<script src="products.js"></script>
+<script src="common.js"></script>
+<script>
+  // Guarded: in a standalone single-file preview, common.js/products.js
+  // (sibling files) may not be reachable, which would otherwise throw an
+  // uncaught ReferenceError here and stop the rest of the page's script.
+  try {
+    initHeader("cart");
+  } catch (err) {
+    console.warn("Header script unavailable in this preview:", err);
+  }
+
+  function changeQty(id, delta){
+    const cart = getCart();
+    const item = cart.find(i => i.id === id);
+    if (!item) return;
+    item.qty += delta;
+    const updated = item.qty <= 0 ? cart.filter(i => i.id !== id) : cart;
+    saveCart(updated);
+    document.getElementById("cartBadge").textContent = cartCount();
+    renderCart();
+  }
+
+  function removeItem(id){
+    saveCart(getCart().filter(i => i.id !== id));
+    document.getElementById("cartBadge").textContent = cartCount();
+    renderCart();
+  }
+
+  function renderCart(){
+    const container = document.getElementById("cartContent");
+    const cart = getCart();
+
+    if (cart.length === 0){
+      container.innerHTML = `
+        <div class="empty-state">
+          <span class="icon">🏏</span>
+          <h3>Your cart is empty</h3>
+          <p>Head to the catalog and gear up for the next match.</p>
+          <a class="btn btn-ghost" href="catalog.html" style="margin-top:1rem;display:inline-block;">Browse Catalog</a>
+        </div>`;
+      return;
+    }
+
+    let subtotal = 0;
+    const rows = cart.map(item => {
+      const p = PRODUCTS.find(pr => pr.id === item.id);
+      const lineTotal = p.price * item.qty;
+      subtotal += lineTotal;
+      return `
+        <div class="cart-item">
+          <div class="cart-item-media">${p.icon}</div>
+          <div class="cart-item-info">
+            <h3>${p.name}</h3>
+            <span>₹${p.price.toLocaleString("en-IN")} each</span>
+          </div>
+          <div class="qty-control">
+            <button data-dec="${p.id}" aria-label="Decrease quantity">−</button>
+            <span>${item.qty}</span>
+            <button data-inc="${p.id}" aria-label="Increase quantity">+</button>
+          </div>
+          <div class="cart-item-price">₹${lineTotal.toLocaleString("en-IN")}</div>
+          <button class="remove-btn" data-remove="${p.id}" aria-label="Remove item">✕</button>
+        </div>`;
+    }).join("");
+
+    const shipping = subtotal >= 3000 ? 0 : 149;
+    const total = subtotal + shipping;
+    const user = getCurrentUser();
+
+    container.innerHTML = `
+      <div class="cart-layout">
+        <div class="cart-list">${rows}</div>
+        <div class="summary-card">
+          <h2>Order Summary</h2>
+          <div class="summary-row"><span>Subtotal</span><span>₹${subtotal.toLocaleString("en-IN")}</span></div>
+          <div class="summary-row"><span>Shipping</span><span>${shipping === 0 ? "Free" : "₹" + shipping}</span></div>
+          <div class="summary-row total"><span>Total</span><span>₹${total.toLocaleString("en-IN")}</span></div>
+          <button class="btn btn-primary btn-block" id="checkoutBtn">${user ? "Checkout" : "Log In to Checkout"}</button>
+        </div>
+      </div>`;
+
+    container.querySelectorAll("[data-inc]").forEach(b => b.addEventListener("click", () => changeQty(parseInt(b.dataset.inc,10), 1)));
+    container.querySelectorAll("[data-dec]").forEach(b => b.addEventListener("click", () => changeQty(parseInt(b.dataset.dec,10), -1)));
+    container.querySelectorAll("[data-remove]").forEach(b => b.addEventListener("click", () => removeItem(parseInt(b.dataset.remove,10))));
+
+    document.getElementById("checkoutBtn").addEventListener("click", () => {
+      if (!user){
+        window.location.href = "login.html?redirect=cart.html";
+        return;
+      }
+      alert("Order placed! Thanks for shopping with CrickGear, " + user.name + ".");
+      saveCart([]);
+      document.getElementById("cartBadge").textContent = 0;
+      renderCart();
+    });
+  }
+
+  try {
+    renderCart();
+  } catch (err) {
+    console.warn("Cart script unavailable in this preview:", err);
+  }
+</script>
+</body>
+</html>

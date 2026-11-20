@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nexora Shop</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="#top">NEX<span>ORA</span></a>
+    <nav><a href="#shop">Shop</a><a href="#about">About</a></nav>
+    <button class="cart-toggle" aria-label="Open shopping cart">Shopping-Cart<span id="cart-count">0</span></button>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div><p class="eyebrow">CURATED FOR DAILY LIFE</p><h1>Simple things,<br><em>well chosen.</em></h1><p class="hero-copy">Useful objects and small pleasures for a considered everyday.</p><a class="button" href="#shop">Explore the collection</a></div>
+      <div class="hero-art"><span>✦</span><div class="orb orb-one"></div><div class="orb orb-two"></div><div class="hero-object">🛍️</div></div>
+    </section>
+
+    <section id="shop" class="shop-section">
+      <div class="section-heading"><div><p class="eyebrow">THE COLLECTION</p><h2>Find your new favorite.</h2></div><label class="search"><span>⌕</span><input id="search" type="search" placeholder="Search products"></label></div>
+      <div id="filters" class="filters"></div>
+      <div id="product-grid" class="product-grid" aria-live="polite"></div>
+    </section>
+
+    <section id="about" class="promise"><div>✦</div><p>Thoughtfully sourced. <strong>Made for real life.</strong> Shipped with care.</p><div>✦</div></section>
+  </main>
+
+  <aside id="cart-panel" class="cart-panel" aria-label="Shopping cart" aria-hidden="true">
+    <div class="cart-head"><h2>Your bag</h2><button id="close-cart" class="icon-button" aria-label="Close cart">×</button></div>
+    <div id="cart-items" class="cart-items"></div>
+    <div class="cart-footer"><div class="total"><span>Subtotal</span><strong id="cart-total">$0.00</strong></div><button id="checkout" class="button checkout">Checkout</button></div>
+  </aside>
+  <div id="overlay" class="overlay"></div>
+  <div id="toast" class="toast" role="status"></div>
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
