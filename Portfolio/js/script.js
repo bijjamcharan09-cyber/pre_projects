@@ -1,9 +1,111 @@
 /**
  * Bijjam Charan Kumar Reddy - Portfolio Script
  * Vanilla JavaScript (No frameworks, No dependencies)
- * Handles navigation, theme toggle, typewriter effect, project search/filter,
- * demo code preview modal, scroll animations, and contact form validation.
+ * Handles configurable GUI projects, navigation, theme toggle, typewriter effect,
+ * project search/filter, demo code & details dialogs, scroll animations, and contact form validation.
  */
+
+// ============================================================================
+// Configurable GUI Projects Metadata (Single Source of Truth)
+// Set `demoUrl` to each project's live deployment URL (e.g. "https://...")
+// to enable direct external Live Demo navigation in a new tab.
+// ============================================================================
+const GUI_PROJECTS = [
+  {
+    id: "paisa-lens",
+    title: "PaisaLens",
+    category: "Personal Finance & Financial Analytics",
+    description:
+      "A personal financial management application designed to help users track transactions, understand spending patterns, manage budgets, and gain meaningful financial insights through data-driven analytics.",
+    architectureSummary:
+      "Built as a local-first Progressive Web App using React, TypeScript, Vite, Tailwind CSS, Redux Toolkit, Dexie.js (IndexedDB), and Recharts, paired with a Python/Flask backend.",
+    highlights: [
+      "Financial transaction management",
+      "Budget and spending analysis",
+      "Financial analytics and reporting",
+      "User-friendly dashboard",
+      "Data-driven financial insights"
+    ],
+    techStack: [
+      "React",
+      "TypeScript",
+      "Vite",
+      "Tailwind CSS",
+      "Redux Toolkit",
+      "Dexie.js (IndexedDB)",
+      "Recharts",
+      "Flask",
+      "PWA"
+    ],
+    repoUrl: "https://github.com/bijjamcharan09-cyber/paisa-lens",
+    demoUrl: "https://paisa-lens-three.vercel.app",
+    demoConfigHint:
+      "Set GUI_PROJECTS[0].demoUrl in js/script.js to your deployed PaisaLens URL to open the live application in a new tab."
+  },
+  {
+    id: "expense-tracker",
+    title: "Expense Tracker",
+    category: "Full-Stack Web Application",
+    description:
+      "A full-stack expense management application that enables users to track income and expenses, manage budgets, monitor recurring transactions and subscriptions, and analyze financial activity through interactive reports.",
+    architectureSummary:
+      "Engineered with Python and Flask featuring session authentication, role-based access control, SQLite & Turso (libSQL) storage, Matplotlib charts, OpenPyXL Excel import/export, and automated pytest coverage.",
+    highlights: [
+      "Secure user authentication",
+      "Personal transaction management",
+      "Budget management",
+      "Recurring transactions and subscriptions",
+      "Financial reporting and analytics",
+      "Excel import and export"
+    ],
+    techStack: [
+      "Python",
+      "Flask",
+      "SQLite",
+      "Turso (libSQL)",
+      "HTML5 / CSS3",
+      "JavaScript",
+      "Matplotlib",
+      "OpenPyXL",
+      "pytest"
+    ],
+    repoUrl: "https://github.com/bijjamcharan09-cyber/expense_tracker",
+    demoUrl: "https://expensetracker-production-93d99c53.up.railway.app",
+    demoConfigHint:
+      "Set GUI_PROJECTS[1].demoUrl in js/script.js to your deployed Expense Tracker URL to open the live application in a new tab."
+  },
+  {
+    id: "student-management-system",
+    title: "Student Management System",
+    category: "Academic Management & RBAC",
+    description:
+      "A role-based academic management system designed to organize student information, manage attendance, maintain academic records, and provide controlled access to academic data based on user roles.",
+    architectureSummary:
+      "Designed with a modular 3-tier Python/Flask and MySQL (PyMySQL) backend enforcing RBAC across Admin, Faculty, Student, and Multi-Organisation scopes with ReportLab PDF exports and pytest test suites.",
+    highlights: [
+      "Role-Based Access Control (RBAC)",
+      "Student information management",
+      "Attendance tracking",
+      "Academic record management",
+      "Role-specific dashboards and permissions",
+      "Organization-level access control where supported"
+    ],
+    techStack: [
+      "Python",
+      "Flask",
+      "MySQL",
+      "PyMySQL",
+      "HTML5 / CSS3",
+      "JavaScript",
+      "ReportLab",
+      "pytest"
+    ],
+    repoUrl: "https://github.com/bijjamcharan09-cyber/student_web",
+    demoUrl: "https://student-management-system-sms-m0fe.onrender.com",
+    demoConfigHint:
+      "Set GUI_PROJECTS[2].demoUrl in js/script.js to your deployed Student Management System URL to open the live application in a new tab."
+  }
+];
 
 document.addEventListener("DOMContentLoaded", () => {
   "use strict";
@@ -188,12 +290,401 @@ document.addEventListener("DOMContentLoaded", () => {
   typeRoleEffect();
 
   // ==========================================================================
-  // 4. Project Search and Filtering
+  // 4. GUI Projects Rendering, Details Dialog & Project Search/Filtering
   // ==========================================================================
+  const projectsGrid = document.getElementById("projectsGrid");
+  const detailsDialog = document.getElementById("projectDetailsDialog");
+  const detailsCloseBtn = document.getElementById("detailsCloseBtn");
+  const detailsDialogBadges = document.getElementById("detailsDialogBadges");
+  const detailsDialogTitle = document.getElementById("detailsDialogTitle");
+  const detailsDialogDesc = document.getElementById("detailsDialogDesc");
+  const detailsDialogArch = document.getElementById("detailsDialogArch");
+  const detailsDemoBanner = document.getElementById("detailsDemoBanner");
+  const detailsDemoHint = document.getElementById("detailsDemoHint");
+  const detailsHighlightsList = document.getElementById("detailsHighlightsList");
+  const detailsTechList = document.getElementById("detailsTechList");
+  const detailsDialogFooter = document.getElementById("detailsDialogFooter");
+
+  function normalizeExternalUrl(rawUrl) {
+    if (typeof rawUrl !== "string") return "";
+    const trimmed = rawUrl.trim();
+    if (!trimmed) return "";
+    try {
+      const parsed = new URL(trimmed);
+      if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+        return parsed.href;
+      }
+    } catch (_) {
+      return "";
+    }
+    return "";
+  }
+
+  function createSvgIcon(iconName, className = "btn-icon") {
+    const svgNS = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(svgNS, "svg");
+    svg.setAttribute("class", className);
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("fill", "none");
+    svg.setAttribute("stroke", "currentColor");
+    svg.setAttribute("stroke-width", "2");
+    svg.setAttribute("stroke-linecap", "round");
+    svg.setAttribute("stroke-linejoin", "round");
+    svg.setAttribute("aria-hidden", "true");
+
+    if (iconName === "check") {
+      const poly = document.createElementNS(svgNS, "polyline");
+      poly.setAttribute("points", "20 6 9 17 4 12");
+      svg.appendChild(poly);
+    } else if (iconName === "external") {
+      const path = document.createElementNS(svgNS, "path");
+      path.setAttribute("d", "M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6");
+      const poly = document.createElementNS(svgNS, "polyline");
+      poly.setAttribute("points", "15 3 21 3 21 9");
+      const line = document.createElementNS(svgNS, "line");
+      line.setAttribute("x1", "10");
+      line.setAttribute("y1", "14");
+      line.setAttribute("x2", "21");
+      line.setAttribute("y2", "3");
+      svg.append(path, poly, line);
+    } else if (iconName === "github") {
+      const path = document.createElementNS(svgNS, "path");
+      path.setAttribute(
+        "d",
+        "M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"
+      );
+      svg.appendChild(path);
+    } else if (iconName === "details") {
+      const circle = document.createElementNS(svgNS, "circle");
+      circle.setAttribute("cx", "12");
+      circle.setAttribute("cy", "12");
+      circle.setAttribute("r", "10");
+      const line1 = document.createElementNS(svgNS, "line");
+      line1.setAttribute("x1", "12");
+      line1.setAttribute("y1", "16");
+      line1.setAttribute("x2", "12");
+      line1.setAttribute("y2", "12");
+      const line2 = document.createElementNS(svgNS, "line");
+      line2.setAttribute("x1", "12");
+      line2.setAttribute("y1", "8");
+      line2.setAttribute("x2", "12.01");
+      line2.setAttribute("y2", "8");
+      svg.append(circle, line1, line2);
+    }
+
+    return svg;
+  }
+
+  function createLiveDemoControl(project, demoHref, labelText = "Live Demo") {
+    if (demoHref) {
+      const demoLink = document.createElement("a");
+      demoLink.href = demoHref;
+      demoLink.target = "_blank";
+      demoLink.rel = "noopener noreferrer";
+      demoLink.className = "btn btn-primary btn-sm btn-live-demo";
+      demoLink.setAttribute("aria-label", `${labelText} — ${project.title} (opens in new tab)`);
+      demoLink.title = `Open ${project.title} live demo`;
+      demoLink.appendChild(createSvgIcon("external"));
+      const span = document.createElement("span");
+      span.textContent = labelText;
+      demoLink.appendChild(span);
+      return demoLink;
+    }
+
+    const demoBtn = document.createElement("button");
+    demoBtn.type = "button";
+    demoBtn.className = "btn btn-primary btn-sm btn-live-demo btn-live-demo--unconfigured";
+    demoBtn.setAttribute("data-project-details", project.id);
+    demoBtn.setAttribute("data-focus-demo", "true");
+    demoBtn.setAttribute("aria-label", `${labelText} — ${project.title} (demo URL needs configuration)`);
+    demoBtn.title = "Demo URL not configured yet — click to view configuration details";
+    demoBtn.appendChild(createSvgIcon("external"));
+    const span = document.createElement("span");
+    span.textContent = labelText;
+    const tag = document.createElement("span");
+    tag.className = "demo-config-pill";
+    tag.textContent = "Configure";
+    demoBtn.append(span, tag);
+    return demoBtn;
+  }
+
+  function createRepoLink(project, repoHref, labelText = "GitHub") {
+    const repoLink = document.createElement("a");
+    repoLink.href = repoHref;
+    repoLink.target = "_blank";
+    repoLink.rel = "noopener noreferrer";
+    repoLink.className = "btn btn-secondary btn-sm";
+    repoLink.setAttribute("aria-label", `${labelText} repository for ${project.title} (opens in new tab)`);
+    repoLink.title = `View ${project.title} repository on GitHub`;
+    repoLink.appendChild(createSvgIcon("github"));
+    const span = document.createElement("span");
+    span.textContent = labelText;
+    repoLink.appendChild(span);
+    return repoLink;
+  }
+
+  function createGuiProjectCard(project) {
+    const demoHref = normalizeExternalUrl(project.demoUrl);
+    const repoHref = normalizeExternalUrl(project.repoUrl);
+
+    const article = document.createElement("article");
+    article.className = "glass-card project-card project-card--gui";
+    article.setAttribute("data-type", "gui");
+    article.setAttribute("data-project-id", project.id);
+    article.setAttribute("data-title", project.title);
+    article.setAttribute("data-desc", project.description);
+    article.setAttribute(
+      "data-search-meta",
+      [project.category, ...project.highlights, ...project.techStack].join(" ")
+    );
+
+    const badgesWrap = document.createElement("div");
+    badgesWrap.className = "project-badges";
+
+    const guiBadge = document.createElement("span");
+    guiBadge.className = "p-badge badge-gui";
+    guiBadge.textContent = "GUI";
+
+    const catBadge = document.createElement("span");
+    catBadge.className = "p-badge badge-category";
+    catBadge.textContent = project.category;
+
+    badgesWrap.append(guiBadge, catBadge);
+
+    const titleEl = document.createElement("h3");
+    titleEl.className = "project-title";
+    titleEl.textContent = project.title;
+
+    const descEl = document.createElement("p");
+    descEl.className = "project-desc";
+    descEl.textContent = project.description;
+
+    const highlightsHeading = document.createElement("h4");
+    highlightsHeading.className = "project-features-title";
+    highlightsHeading.textContent = "Key Highlights";
+
+    const highlightsList = document.createElement("ul");
+    highlightsList.className = "project-features";
+    project.highlights.forEach((highlight) => {
+      const li = document.createElement("li");
+      li.className = "feature-bullet";
+      li.appendChild(createSvgIcon("check", "feature-icon"));
+      const textSpan = document.createElement("span");
+      textSpan.textContent = highlight;
+      li.appendChild(textSpan);
+      highlightsList.appendChild(li);
+    });
+
+    const techSection = document.createElement("div");
+    techSection.className = "project-tech-section";
+
+    const techHeading = document.createElement("h4");
+    techHeading.className = "project-features-title";
+    techHeading.textContent = "Tech Stack";
+
+    const techList = document.createElement("ul");
+    techList.className = "project-tech-list";
+    techList.setAttribute("aria-label", `${project.title} technology stack`);
+    project.techStack.forEach((tech) => {
+      const li = document.createElement("li");
+      li.className = "tech-badge";
+      li.textContent = tech;
+      techList.appendChild(li);
+    });
+    techSection.append(techHeading, techList);
+
+    article.append(badgesWrap, titleEl, descEl, highlightsHeading, highlightsList, techSection);
+
+    if (!demoHref) {
+      const statusRow = document.createElement("div");
+      statusRow.className = "demo-status-row";
+      const dot = document.createElement("span");
+      dot.className = "demo-status-dot";
+      dot.setAttribute("aria-hidden", "true");
+      const text = document.createElement("span");
+      text.textContent = "Live Demo URL pending configuration in ";
+      const code = document.createElement("code");
+      code.textContent = "js/script.js";
+      text.appendChild(code);
+      statusRow.append(dot, text);
+      article.appendChild(statusRow);
+    }
+
+    const actions = document.createElement("div");
+    actions.className = "project-actions project-actions--gui";
+    actions.appendChild(createLiveDemoControl(project, demoHref, "Live Demo"));
+
+    if (repoHref) {
+      actions.appendChild(createRepoLink(project, repoHref, "GitHub"));
+    }
+
+    const detailsBtn = document.createElement("button");
+    detailsBtn.type = "button";
+    detailsBtn.className = "btn btn-outline btn-sm btn-project-details";
+    detailsBtn.setAttribute("data-project-details", project.id);
+    detailsBtn.setAttribute("aria-label", `Project Details for ${project.title}`);
+    detailsBtn.appendChild(createSvgIcon("details"));
+    const detailsSpan = document.createElement("span");
+    detailsSpan.textContent = "Project Details";
+    detailsBtn.appendChild(detailsSpan);
+    actions.appendChild(detailsBtn);
+
+    article.appendChild(actions);
+    return article;
+  }
+
+  function renderGuiProjects() {
+    if (!projectsGrid) return;
+
+    projectsGrid.querySelectorAll(".project-card--gui").forEach((existing) => existing.remove());
+
+    const fragment = document.createDocumentFragment();
+    GUI_PROJECTS.forEach((project) => {
+      fragment.appendChild(createGuiProjectCard(project));
+    });
+
+    const firstCliCard = projectsGrid.querySelector('.project-card[data-type="cli"]');
+    const noResultsEl = document.getElementById("noResultsState");
+    const insertAnchor = firstCliCard || noResultsEl || null;
+    projectsGrid.insertBefore(fragment, insertAnchor);
+  }
+
+  function openProjectDetailsDialog(projectId) {
+    if (!detailsDialog) return;
+    const project = GUI_PROJECTS.find((item) => item.id === projectId);
+    if (!project) return;
+
+    const demoHref = normalizeExternalUrl(project.demoUrl);
+    const repoHref = normalizeExternalUrl(project.repoUrl);
+
+    if (detailsDialogBadges) {
+      detailsDialogBadges.innerHTML = "";
+      const guiBadge = document.createElement("span");
+      guiBadge.className = "p-badge badge-gui";
+      guiBadge.textContent = "GUI";
+
+      const catBadge = document.createElement("span");
+      catBadge.className = "p-badge badge-category";
+      catBadge.textContent = project.category;
+
+      detailsDialogBadges.append(guiBadge, catBadge);
+    }
+
+    if (detailsDialogTitle) {
+      detailsDialogTitle.textContent = project.title;
+    }
+
+    if (detailsDialogDesc) {
+      detailsDialogDesc.textContent = project.description;
+    }
+
+    if (detailsDialogArch) {
+      detailsDialogArch.textContent = project.architectureSummary || "";
+      detailsDialogArch.hidden = !project.architectureSummary;
+    }
+
+    if (detailsDemoBanner && detailsDemoHint) {
+      if (demoHref) {
+        detailsDemoBanner.hidden = true;
+        detailsDemoHint.textContent = "";
+      } else {
+        detailsDemoBanner.hidden = false;
+        detailsDemoHint.textContent =
+          project.demoConfigHint ||
+          "Configure this project's demoUrl property in GUI_PROJECTS inside js/script.js to enable launching the live deployment.";
+      }
+    }
+
+    if (detailsHighlightsList) {
+      detailsHighlightsList.innerHTML = "";
+      project.highlights.forEach((highlight) => {
+        const li = document.createElement("li");
+        li.appendChild(createSvgIcon("check", "feature-icon"));
+        const span = document.createElement("span");
+        span.textContent = highlight;
+        li.appendChild(span);
+        detailsHighlightsList.appendChild(li);
+      });
+    }
+
+    if (detailsTechList) {
+      detailsTechList.innerHTML = "";
+      project.techStack.forEach((tech) => {
+        const li = document.createElement("li");
+        li.className = "tech-badge";
+        li.textContent = tech;
+        detailsTechList.appendChild(li);
+      });
+    }
+
+    if (detailsDialogFooter) {
+      detailsDialogFooter.innerHTML = "";
+
+      if (demoHref) {
+        const liveLink = createLiveDemoControl(project, demoHref, "Open Live Demo");
+        liveLink.classList.remove("btn-live-demo");
+        detailsDialogFooter.appendChild(liveLink);
+      } else {
+        const pendingNote = document.createElement("span");
+        pendingNote.className = "details-demo-pending-label";
+        pendingNote.textContent = "Live Demo: Awaiting URL configuration";
+        detailsDialogFooter.appendChild(pendingNote);
+      }
+
+      if (repoHref) {
+        detailsDialogFooter.appendChild(createRepoLink(project, repoHref, "GitHub Repository"));
+      }
+
+      const closeFooterBtn = document.createElement("button");
+      closeFooterBtn.type = "button";
+      closeFooterBtn.className = "btn btn-outline btn-sm";
+      closeFooterBtn.textContent = "Close";
+      closeFooterBtn.addEventListener("click", () => detailsDialog.close());
+      detailsDialogFooter.appendChild(closeFooterBtn);
+    }
+
+    if (typeof detailsDialog.showModal === "function") {
+      detailsDialog.showModal();
+    } else {
+      detailsDialog.setAttribute("open", "");
+    }
+  }
+
+  if (projectsGrid) {
+    projectsGrid.addEventListener("click", (e) => {
+      const trigger = e.target.closest("[data-project-details]");
+      if (!trigger) return;
+      const projectId = trigger.getAttribute("data-project-details");
+      openProjectDetailsDialog(projectId);
+    });
+  }
+
+  if (detailsCloseBtn && detailsDialog) {
+    detailsCloseBtn.addEventListener("click", () => detailsDialog.close());
+  }
+
+  if (detailsDialog) {
+    detailsDialog.addEventListener("click", (e) => {
+      if (e.target === detailsDialog) {
+        detailsDialog.close();
+      }
+    });
+  }
+
+  renderGuiProjects();
+
+  // Expose configurable metadata helper so runtime/config checks can inspect or refresh GUI cards
+  window.PortfolioProjects = {
+    guiProjects: GUI_PROJECTS,
+    refresh: () => {
+      renderGuiProjects();
+      updateProjectVisibility();
+    }
+  };
+
   const projectSearchInput = document.getElementById("projectSearchInput");
   const searchClearBtn = document.getElementById("searchClearBtn");
   const filterBtns = document.querySelectorAll(".filter-btn");
-  const projectCards = document.querySelectorAll(".project-card");
   const noResultsState = document.getElementById("noResultsState");
   const resetFiltersBtn = document.getElementById("resetFiltersBtn");
 
@@ -203,17 +694,23 @@ document.addEventListener("DOMContentLoaded", () => {
   function updateProjectVisibility() {
     let visibleCount = 0;
     const query = searchQuery.trim().toLowerCase();
+    const projectCards = document.querySelectorAll(".project-card");
 
     projectCards.forEach((card) => {
       const projectType = (card.getAttribute("data-type") || "").toLowerCase();
       const title = (card.getAttribute("data-title") || "").toLowerCase();
       const description = (card.getAttribute("data-desc") || "").toLowerCase();
+      const searchMeta = (card.getAttribute("data-search-meta") || "").toLowerCase();
 
       // Check category match
       const matchesFilter = activeFilter === "all" || projectType === activeFilter;
 
       // Check search match
-      const matchesSearch = query === "" || title.includes(query) || description.includes(query);
+      const matchesSearch =
+        query === "" ||
+        title.includes(query) ||
+        description.includes(query) ||
+        searchMeta.includes(query);
 
       if (matchesFilter && matchesSearch) {
         card.classList.remove("hidden");
@@ -298,347 +795,6 @@ document.addEventListener("DOMContentLoaded", () => {
   // ==========================================================================
   // Representative sample demonstration code for each project
   const sampleProjectsCode = {
-    "expense-tracker": `# =====================================================================
-# Project: Expense Tracker (Desktop GUI)
-# Type: GUI | Level: Intermediate | Language: Python (Tkinter + ttk)
-# Note: Sample Demonstration Code
-# =====================================================================
-
-import tkinter as tk
-from tkinter import ttk, messagebox
-import json
-import os
-from datetime import datetime
-
-DATA_FILE = "expenses.json"
-
-class ExpenseTrackerApp:
-    def __init__(self, root):
-        self.root = root
-        self.root.title("Python Expense Tracker")
-        self.root.geometry("640x520")
-        self.expenses = self.load_expenses()
-
-        self.setup_ui()
-        self.refresh_table()
-
-    def setup_ui(self):
-        # Entry Form Frame
-        form_frame = ttk.LabelFrame(self.root, text="Add New Expense", padding=12)
-        form_frame.pack(fill="x", padx=14, pady=10)
-
-        # Title / Description
-        ttk.Label(form_frame, text="Description:").grid(row=0, column=0, sticky="w", pady=4)
-        self.desc_entry = ttk.Entry(form_frame, width=22)
-        self.desc_entry.grid(row=0, column=1, padx=8, pady=4)
-
-        # Amount
-        ttk.Label(form_frame, text="Amount ($):").grid(row=0, column=2, sticky="w", pady=4)
-        self.amount_entry = ttk.Entry(form_frame, width=12)
-        self.amount_entry.grid(row=0, column=3, padx=8, pady=4)
-
-        # Category
-        ttk.Label(form_frame, text="Category:").grid(row=1, column=0, sticky="w", pady=4)
-        self.category_var = tk.StringVar(value="Food")
-        categories = ["Food", "Transport", "Books & Study", "Entertainment", "Utilities"]
-        self.cat_menu = ttk.Combobox(form_frame, textvariable=self.category_var, values=categories, width=19, state="readonly")
-        self.cat_menu.grid(row=1, column=1, padx=8, pady=4)
-
-        # Add Button
-        add_btn = ttk.Button(form_frame, text="Add Expense", command=self.add_expense)
-        add_btn.grid(row=1, column=3, padx=8, pady=4, sticky="e")
-
-        # Filter & Summary Bar
-        filter_frame = ttk.Frame(self.root, padding=6)
-        filter_frame.pack(fill="x", padx=14)
-
-        ttk.Label(filter_frame, text="Filter Category:").pack(side="left")
-        self.filter_var = tk.StringVar(value="All")
-        filter_box = ttk.Combobox(filter_frame, textvariable=self.filter_var, values=["All"] + categories, state="readonly", width=14)
-        filter_box.pack(side="left", padx=8)
-        filter_box.bind("<<ComboboxSelected>>", lambda e: self.refresh_table())
-
-        self.summary_label = ttk.Label(filter_frame, text="Total: $0.00", font=("Segoe UI", 10, "bold"))
-        self.summary_label.pack(side="right")
-
-        # Expenses Table (Treeview)
-        cols = ("ID", "Date", "Description", "Category", "Amount")
-        self.tree = ttk.Treeview(self.root, columns=cols, show="headings", height=12)
-        for col in cols:
-            self.tree.heading(col, text=col)
-            self.tree.column(col, width=100, anchor="center")
-        self.tree.column("Description", width=200, anchor="w")
-        self.tree.pack(fill="both", expand=True, padx=14, pady=10)
-
-        # Action Buttons
-        btn_frame = ttk.Frame(self.root)
-        btn_frame.pack(fill="x", padx=14, pady=8)
-        del_btn = ttk.Button(btn_frame, text="Delete Selected", command=self.delete_expense)
-        del_btn.pack(side="left")
-
-    def add_expense(self):
-        desc = self.desc_entry.get().strip()
-        amt_str = self.amount_entry.get().strip()
-        category = self.category_var.get()
-
-        if not desc:
-            messagebox.showwarning("Input Error", "Please provide a description.")
-            return
-
-        try:
-            amount = float(amt_str)
-            if amount <= 0:
-                raise ValueError
-        except ValueError:
-            messagebox.showerror("Invalid Amount", "Please enter a positive numeric value.")
-            return
-
-        new_entry = {
-            "id": len(self.expenses) + 1,
-            "date": datetime.now().strftime("%Y-%m-%d"),
-            "desc": desc,
-            "category": category,
-            "amount": amount
-        }
-        self.expenses.append(new_entry)
-        self.save_expenses()
-        self.desc_entry.delete(0, tk.END)
-        self.amount_entry.delete(0, tk.END)
-        self.refresh_table()
-
-    def delete_expense(self):
-        selected_item = self.tree.selection()
-        if not selected_item:
-            messagebox.showinfo("Select Item", "Please select an item to delete.")
-            return
-        item_vals = self.tree.item(selected_item)["values"]
-        item_id = item_vals[0]
-        self.expenses = [x for x in self.expenses if x["id"] != item_id]
-        self.save_expenses()
-        self.refresh_table()
-
-    def refresh_table(self):
-        for row in self.tree.get_children():
-            self.tree.delete(row)
-
-        selected_cat = self.filter_var.get()
-        total = 0.0
-
-        for exp in self.expenses:
-            if selected_cat == "All" or exp["category"] == selected_cat:
-                total += exp["amount"]
-                self.tree.insert("", "end", values=(
-                    exp["id"], exp["date"], exp["desc"], exp["category"], f"\${exp['amount']:.2f}"
-                ))
-
-        self.summary_label.config(text=f"Total: \${total:.2f}")
-
-    def load_expenses(self):
-        if os.path.exists(DATA_FILE):
-            try:
-                with open(DATA_FILE, "r") as f:
-                    return json.load(f)
-            except Exception:
-                return []
-        return []
-
-    def save_expenses(self):
-        with open(DATA_FILE, "w") as f:
-            json.dump(self.expenses, f, indent=2)
-
-if __name__ == "__main__":
-    root = tk.Tk()
-    app = ExpenseTrackerApp(root)
-    root.mainloop()`,
-
-    "student-management": `# =====================================================================
-# Project: Student Management System (Desktop GUI)
-# Type: GUI | Level: Intermediate | Language: Python (Tkinter + ttk)
-# Note: Sample Demonstration Code
-# =====================================================================
-
-import tkinter as tk
-from tkinter import ttk, messagebox
-import json
-import os
-
-STUDENT_DB = "students.json"
-
-class StudentManagementApp:
-    def __init__(self, root):
-        self.root = root
-        self.root.title("Student Records & Grade Management")
-        self.root.geometry("740x560")
-        self.students = self.load_data()
-
-        self.create_widgets()
-        self.populate_table()
-
-    def create_widgets(self):
-        # Header title
-        header = ttk.Label(self.root, text="Student Management System", font=("Segoe UI", 14, "bold"))
-        header.pack(pady=10)
-
-        # Form Frame
-        form = ttk.LabelFrame(self.root, text="Student Details & Grades", padding=10)
-        form.pack(fill="x", padx=16, pady=6)
-
-        ttk.Label(form, text="Roll Number:").grid(row=0, column=0, sticky="w", pady=4)
-        self.roll_entry = ttk.Entry(form, width=16)
-        self.roll_entry.grid(row=0, column=1, padx=6, pady=4)
-
-        ttk.Label(form, text="Full Name:").grid(row=0, column=2, sticky="w", pady=4)
-        self.name_entry = ttk.Entry(form, width=22)
-        self.name_entry.grid(row=0, column=3, padx=6, pady=4)
-
-        ttk.Label(form, text="Branch / Dept:").grid(row=1, column=0, sticky="w", pady=4)
-        self.branch_var = tk.StringVar(value="CSE")
-        branch_cb = ttk.Combobox(form, textvariable=self.branch_var, values=["CSE", "ECE", "MECH", "CIVIL"], width=14, state="readonly")
-        branch_cb.grid(row=1, column=1, padx=6, pady=4)
-
-        ttk.Label(form, text="Score / Marks (%):").grid(row=1, column=2, sticky="w", pady=4)
-        self.marks_entry = ttk.Entry(form, width=12)
-        self.marks_entry.grid(row=1, column=3, padx=6, pady=4, sticky="w")
-
-        # Buttons Row
-        btn_bar = ttk.Frame(form)
-        btn_bar.grid(row=2, column=0, columnspan=4, pady=10)
-
-        ttk.Button(btn_bar, text="Save Student", command=self.save_student).pack(side="left", padx=5)
-        ttk.Button(btn_bar, text="Update Record", command=self.update_student).pack(side="left", padx=5)
-        ttk.Button(btn_bar, text="Delete Record", command=self.delete_student).pack(side="left", padx=5)
-        ttk.Button(btn_bar, text="Clear Form", command=self.clear_fields).pack(side="left", padx=5)
-
-        # Records Table View
-        table_frame = ttk.Frame(self.root)
-        table_frame.pack(fill="both", expand=True, padx=16, pady=10)
-
-        cols = ("Roll", "Name", "Branch", "Marks", "Grade", "Status")
-        self.tree = ttk.Treeview(table_frame, columns=cols, show="headings", height=10)
-        for c in cols:
-            self.tree.heading(c, text=c)
-            self.tree.column(c, width=105, anchor="center")
-        self.tree.column("Name", width=180, anchor="w")
-        self.tree.pack(fill="both", expand=True)
-        self.tree.bind("<<TreeviewSelect>>", self.on_select_record)
-
-    def calculate_grade(self, marks):
-        if marks >= 90: return ("A+", "Distinction")
-        if marks >= 80: return ("A", "First Class")
-        if marks >= 70: return ("B", "Second Class")
-        if marks >= 50: return ("C", "Pass")
-        return ("F", "Needs Improvement")
-
-    def save_student(self):
-        roll = self.roll_entry.get().strip()
-        name = self.name_entry.get().strip()
-        branch = self.branch_var.get()
-        marks_raw = self.marks_entry.get().strip()
-
-        if not roll or not name or not marks_raw:
-            messagebox.showwarning("Validation", "All fields are required.")
-            return
-
-        try:
-            marks = float(marks_raw)
-            if not (0 <= marks <= 100):
-                raise ValueError
-        except ValueError:
-            messagebox.showerror("Error", "Marks must be between 0 and 100.")
-            return
-
-        # Check existing roll number
-        if any(s["roll"] == roll for s in self.students):
-            messagebox.showerror("Duplicate", "A student with this roll number already exists.")
-            return
-
-        grade, status = self.calculate_grade(marks)
-        self.students.append({
-            "roll": roll,
-            "name": name,
-            "branch": branch,
-            "marks": marks,
-            "grade": grade,
-            "status": status
-        })
-
-        self.persist_data()
-        self.populate_table()
-        self.clear_fields()
-        messagebox.showinfo("Success", f"Student {name} saved successfully.")
-
-    def update_student(self):
-        roll = self.roll_entry.get().strip()
-        for student in self.students:
-            if student["roll"] == roll:
-                try:
-                    marks = float(self.marks_entry.get().strip())
-                    student["name"] = self.name_entry.get().strip()
-                    student["branch"] = self.branch_var.get()
-                    student["marks"] = marks
-                    student["grade"], student["status"] = self.calculate_grade(marks)
-                    self.persist_data()
-                    self.populate_table()
-                    messagebox.showinfo("Updated", "Student record updated.")
-                    return
-                except ValueError:
-                    messagebox.showerror("Error", "Invalid marks value.")
-                    return
-        messagebox.showwarning("Not Found", "Select a valid existing student to update.")
-
-    def delete_student(self):
-        roll = self.roll_entry.get().strip()
-        if not roll:
-            messagebox.showwarning("Select", "Select a record to delete.")
-            return
-        self.students = [s for s in self.students if s["roll"] != roll]
-        self.persist_data()
-        self.populate_table()
-        self.clear_fields()
-
-    def on_select_record(self, event):
-        sel = self.tree.selection()
-        if sel:
-            v = self.tree.item(sel[0])["values"]
-            self.roll_entry.delete(0, tk.END)
-            self.roll_entry.insert(0, v[0])
-            self.name_entry.delete(0, tk.END)
-            self.name_entry.insert(0, v[1])
-            self.branch_var.set(v[2])
-            self.marks_entry.delete(0, tk.END)
-            self.marks_entry.insert(0, v[3])
-
-    def clear_fields(self):
-        self.roll_entry.delete(0, tk.END)
-        self.name_entry.delete(0, tk.END)
-        self.marks_entry.delete(0, tk.END)
-
-    def populate_table(self):
-        for item in self.tree.get_children():
-            self.tree.delete(item)
-        for s in self.students:
-            self.tree.insert("", "end", values=(
-                s["roll"], s["name"], s["branch"], s["marks"], s["grade"], s["status"]
-            ))
-
-    def load_data(self):
-        if os.path.exists(STUDENT_DB):
-            try:
-                with open(STUDENT_DB, "r") as f:
-                    return json.load(f)
-            except Exception:
-                return []
-        return []
-
-    def persist_data(self):
-        with open(STUDENT_DB, "w") as f:
-            json.dump(self.students, f, indent=2)
-
-if __name__ == "__main__":
-    root = tk.Tk()
-    app = StudentManagementApp(root)
-    root.mainloop()`,
-
     "todo-list": `# =====================================================================
 # Project: To-Do List Application (Command-Line Interface)
 # Type: CLI | Level: Beginner | Language: Python 3
@@ -910,8 +1066,6 @@ if __name__ == "__main__":
   };
 
   const projectTitles = {
-    "expense-tracker": "Expense Tracker — Python GUI Application",
-    "student-management": "Student Management System — Python GUI",
     "todo-list": "To-Do List — Python CLI Tool",
     "password-generator": "Password Generator — Python CLI Tool"
   };

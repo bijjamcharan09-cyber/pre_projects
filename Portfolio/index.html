@@ -265,8 +265,8 @@
       <div class="container">
         <div class="section-header">
           <span class="section-tag">Projects</span>
-          <h2 class="section-title">Small, Practical Applications</h2>
-          <p class="section-subtitle">Real coding projects built to strengthen problem-solving, data persistence, and interface design in Python.</p>
+          <h2 class="section-title">Featured Software &amp; Python Projects</h2>
+          <p class="section-subtitle">Full-stack web applications, personal finance analytics platforms, and practical Python CLI utilities.</p>
         </div>
 
         <!-- Filter & Search Controls -->
@@ -274,7 +274,7 @@
           <!-- Search Input Box -->
           <div class="search-wrapper">
             <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-            <input type="text" id="projectSearchInput" class="search-input" placeholder="Search projects by name or description..." aria-label="Search projects">
+            <input type="text" id="projectSearchInput" class="search-input" placeholder="Search projects by name, description, or tech..." aria-label="Search projects">
             <button type="button" id="searchClearBtn" class="search-clear-btn" aria-label="Clear search input">&times;</button>
           </div>
 
@@ -288,84 +288,7 @@
 
         <!-- Projects Grid -->
         <div class="projects-grid" id="projectsGrid">
-          <!-- Project 1: Expense Tracker -->
-          <article class="glass-card project-card" data-type="gui" data-title="Expense Tracker" data-desc="A desktop application for tracking daily expenses and understanding spending habits.">
-            <div class="project-badges">
-              <span class="p-badge badge-gui">GUI</span>
-              <span class="p-badge badge-intermediate">Intermediate</span>
-              <span class="p-badge badge-python">Python</span>
-            </div>
-
-            <h3 class="project-title">Expense Tracker</h3>
-            <p class="project-desc">A desktop application for tracking daily expenses and understanding spending habits.</p>
-
-            <h4 class="project-features-title">Key Features</h4>
-            <ul class="project-features">
-              <li class="feature-bullet">
-                <svg class="feature-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                <span>Add and delete expenses.</span>
-              </li>
-              <li class="feature-bullet">
-                <svg class="feature-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                <span>Filter expenses by category.</span>
-              </li>
-              <li class="feature-bullet">
-                <svg class="feature-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                <span>View monthly spending summaries.</span>
-              </li>
-            </ul>
-
-            <div class="project-actions">
-              <button type="button" class="btn btn-outline btn-sm btn-view-code" data-project="expense-tracker">
-                <svg class="btn-icon" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
-                <span>View Demo Code</span>
-              </button>
-              <a href="https://github.com/bijjamcharan09-cyber/python_lab/tree/master/expense_tracker" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm" title="View repository on GitHub">
-                <svg class="btn-icon" viewBox="0 0 24 24"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path></svg>
-                <span>GitHub</span>
-              </a>
-            </div>
-          </article>
-
-          <!-- Project 2: Student Management System -->
-          <article class="glass-card project-card" data-type="gui" data-title="Student Management System" data-desc="An application for organizing student records, grades, and enrollment information.">
-            <div class="project-badges">
-              <span class="p-badge badge-gui">GUI</span>
-              <span class="p-badge badge-intermediate">Intermediate</span>
-              <span class="p-badge badge-python">Python</span>
-            </div>
-
-            <h3 class="project-title">Student Management System</h3>
-            <p class="project-desc">An application for organizing student records, grades, and enrollment information.</p>
-
-            <h4 class="project-features-title">Key Features</h4>
-            <ul class="project-features">
-              <li class="feature-bullet">
-                <svg class="feature-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                <span>Create, view, update, and delete student records.</span>
-              </li>
-              <li class="feature-bullet">
-                <svg class="feature-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                <span>Calculate grades.</span>
-              </li>
-              <li class="feature-bullet">
-                <svg class="feature-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                <span>Save student data.</span>
-              </li>
-            </ul>
-
-            <div class="project-actions">
-              <button type="button" class="btn btn-outline btn-sm btn-view-code" data-project="student-management">
-                <svg class="btn-icon" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
-                <span>View Demo Code</span>
-              </button>
-              <a href="https://github.com/bijjamcharan09-cyber/student_web/tree/master/student_system" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm" title="View repository on GitHub">
-                <svg class="btn-icon" viewBox="0 0 24 24"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path></svg>
-                <span>GitHub</span>
-              </a>
-            </div>
-          </article>
-
+          <!-- GUI project cards are rendered from configurable metadata in js/script.js -->
           <!-- Project 3: To-Do List -->
           <article class="glass-card project-card" data-type="cli" data-title="To-Do List" data-desc="A command-line application for organizing everyday tasks.">
             <div class="project-badges">
@@ -648,6 +571,50 @@
       </div>
     </div>
   </div>
+
+  <!-- ========================================================================
+       9. GUI Project Details Modal Dialog (Native <dialog>)
+       ======================================================================== -->
+  <dialog class="project-details-dialog" id="projectDetailsDialog" aria-labelledby="detailsDialogTitle">
+    <div class="details-dialog-shell">
+      <div class="details-dialog-header">
+        <div class="details-dialog-heading-group">
+          <div class="details-dialog-badges" id="detailsDialogBadges"></div>
+          <h2 class="details-dialog-title" id="detailsDialogTitle">Project Details</h2>
+        </div>
+        <button type="button" class="modal-close-btn details-close-btn" id="detailsCloseBtn" aria-label="Close project details dialog">&times;</button>
+      </div>
+
+      <div class="details-dialog-body">
+        <p class="details-dialog-desc" id="detailsDialogDesc"></p>
+        <p class="details-dialog-arch" id="detailsDialogArch"></p>
+
+        <div class="details-demo-banner" id="detailsDemoBanner" hidden>
+          <svg class="details-banner-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="16" x2="12" y2="12"></line>
+            <line x1="12" y1="8" x2="12.01" y2="8"></line>
+          </svg>
+          <div class="details-demo-banner-copy">
+            <strong>Live Demo URL Needs Configuration</strong>
+            <p id="detailsDemoHint"></p>
+          </div>
+        </div>
+
+        <div class="details-dialog-section">
+          <h3 class="details-section-heading">Key Highlights</h3>
+          <ul class="details-highlights-list" id="detailsHighlightsList"></ul>
+        </div>
+
+        <div class="details-dialog-section">
+          <h3 class="details-section-heading">Technology Stack</h3>
+          <ul class="details-tech-list" id="detailsTechList"></ul>
+        </div>
+      </div>
+
+      <div class="details-dialog-footer" id="detailsDialogFooter"></div>
+    </div>
+  </dialog>
 
   <!-- ========================================================================
        Back to Top Button
